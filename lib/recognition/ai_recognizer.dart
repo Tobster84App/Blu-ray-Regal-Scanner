@@ -42,6 +42,13 @@ class AiRecognizer {
   static const defaultModel = 'gemini-3.5-flash-lite';
   static const keyUrl = 'https://aistudio.google.com/apikey';
 
+  /// Ersatzmodell, wenn das eingestellte Modell überlastet ist (nur beim
+  /// Standard-Anbieter Gemini; laut Preisliste 12/2026 im Gratis-Tarif).
+  static const fallbackModel = 'gemini-3.6-flash';
+
+  /// Wartezeiten zwischen Versuchen bei Überlastung (503/429/500).
+  static const retryDelays = [Duration(seconds: 2), Duration(seconds: 5)];
+
   final String baseUrl;
   final String model;
   final String apiKey;
@@ -75,8 +82,35 @@ If you cannot read a title, use "title": null.''';
     });
   }
 
-  /// Erkennt die Hüllen auf einem (aufrecht gedrehten) JPEG.
-  Future<List<AiSpine>> recognize(Uint8List jpeg, {required double width, required double height}) async {
+  /// Erkennt die Hüllen auf einem (aufrecht gedrehten) JPEG. Bei Überlastung
+  /// wird nach kurzer Pause erneut versucht und notfalls das Ersatzmodell
+  /// genommen.
+  Future<List<AiSpine>> recognize(Uint8List jpeg,
+      {required double width, required double height, Duration Function(int attempt)? delay}) async {
+    final models = [
+      model,
+      if (baseUrl.startsWith(defaultBaseUrl) && model != fallbackModel) fallbackModel,
+    ];
+    AiException? last;
+    for (final m in models) {
+      for (var attempt = 0; attempt <= retryDelays.length; attempt++) {
+        try {
+          return await _recognizeOnce(jpeg, m, width: width, height: height);
+        } on AiException catch (e) {
+          last = e;
+          final transient = e.statusCode == 503 || e.statusCode == 429 || e.statusCode == 500;
+          if (!transient) rethrow;
+          if (attempt < retryDelays.length) {
+            await Future<void>.delayed(delay?.call(attempt) ?? retryDelays[attempt]);
+          }
+        }
+      }
+    }
+    throw last!;
+  }
+
+  Future<List<AiSpine>> _recognizeOnce(Uint8List jpeg, String model,
+      {required double width, required double height}) async {
     final body = await _post({
       'model': model,
       'temperature': 0,

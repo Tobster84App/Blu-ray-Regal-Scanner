@@ -532,4 +532,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get modeOnDevice => 'Erkennung auf dem Gerät';
+
+  @override
+  String get aiRetry => 'Erneut mit KI versuchen';
 }

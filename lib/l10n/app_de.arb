@@ -327,5 +327,6 @@
   "aiNoKey": "Bitte zuerst deinen Gemini-Schlüssel ins Feld „KI-Schlüssel“ einfügen.",
   "tmdbTestOk": "TMDB-Schlüssel funktioniert.",
   "modeAi": "KI-Erkennung",
-  "modeOnDevice": "Erkennung auf dem Gerät"
+  "modeOnDevice": "Erkennung auf dem Gerät",
+  "aiRetry": "Erneut mit KI versuchen"
 }

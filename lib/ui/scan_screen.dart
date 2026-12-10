@@ -176,6 +176,15 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
+  /// Nach einem KI-Fehler: nur die Erkennung wiederholen (Foto bleibt).
+  Future<void> _retryAi() async {
+    setState(() {
+      _results = [];
+      _usedAi = false;
+    });
+    await _run();
+  }
+
   /// Sucht die KI-Titel bei TMDB.
   Future<List<SpineResult>> _matchAi(List<AiSpine> ai, RecognitionConfig cfg) async {
     final l10n = context.l10n;
@@ -349,6 +358,10 @@ class _ScanScreenState extends State<ScanScreen> {
             MaterialBanner(
               content: Text(l10n.aiFailed(_aiError!)),
               actions: [
+                TextButton(
+                  onPressed: _progress != null ? null : _retryAi,
+                  child: Text(l10n.aiRetry),
+                ),
                 TextButton(
                   onPressed: () => Navigator.push(context,
                       MaterialPageRoute(builder: (_) => const SettingsScreen())),

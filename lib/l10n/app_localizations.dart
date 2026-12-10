@@ -1003,6 +1003,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Erkennung auf dem Gerät'**
   String get modeOnDevice;
+
+  /// No description provided for @aiRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut mit KI versuchen'**
+  String get aiRetry;
 }
 
 class _AppLocalizationsDelegate

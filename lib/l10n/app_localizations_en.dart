@@ -532,4 +532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeOnDevice => 'On-device recognition';
+
+  @override
+  String get aiRetry => 'Retry with AI';
 }

@@ -150,5 +150,6 @@
   "aiNoKey": "Please paste your Gemini key into the “AI key” field first.",
   "tmdbTestOk": "TMDB key works.",
   "modeAi": "AI recognition",
-  "modeOnDevice": "On-device recognition"
+  "modeOnDevice": "On-device recognition",
+  "aiRetry": "Retry with AI"
 }

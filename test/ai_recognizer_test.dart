@@ -3,7 +3,12 @@ import 'package:discscanner/recognition/ai_recognizer.dart';
 import 'package:discscanner/recognition/format_detector.dart';
 import 'package:discscanner/recognition/matcher.dart';
 import 'package:discscanner/recognition/models.dart';
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 void main() {
   test('KI-Antwort einlesen: Code-Zaun, verschachtelte Rahmen, fehlende Titel', () {
@@ -65,5 +70,40 @@ void main() {
           title: 'Peter Hase 2 - Ein Hase macht sich vom Acker', originalTitle: 'Peter Rabbit 2: The Runaway', popularity: 15),
     ];
     expect(rankHits(hits, 'peter hase 2').first.hit.id, '2');
+  });
+
+  test('Überlastung: erneut versuchen, dann Ersatzmodell', () async {
+    final models = <String>[];
+    final client = MockClient((req) async {
+      final m = (jsonDecode(req.body) as Map)['model'] as String;
+      models.add(m);
+      if (m == AiRecognizer.defaultModel) {
+        return http.Response('{"error":{"message":"high demand"}}', 503);
+      }
+      return http.Response(jsonEncode({
+        'choices': [
+          {'message': {'content': '{"spines":[{"title":"Dune","format":"UHD","cut_off":false,"box_2d":[0,0,1000,100]}]}'}},
+        ],
+      }), 200);
+    });
+    final ai = AiRecognizer(baseUrl: AiRecognizer.defaultBaseUrl, model: AiRecognizer.defaultModel,
+        apiKey: 'x', client: client);
+    final r = await ai.recognize(Uint8List(0), width: 100, height: 100, delay: (_) => Duration.zero);
+    expect(r.single.title, 'Dune');
+    expect(models, [AiRecognizer.defaultModel, AiRecognizer.defaultModel, AiRecognizer.defaultModel,
+        AiRecognizer.fallbackModel]);
+  });
+
+  test('Falscher Schlüssel (401) wird nicht wiederholt', () async {
+    var calls = 0;
+    final client = MockClient((req) async {
+      calls++;
+      return http.Response('{"error":{"message":"bad key"}}', 401);
+    });
+    final ai = AiRecognizer(baseUrl: AiRecognizer.defaultBaseUrl, model: AiRecognizer.defaultModel,
+        apiKey: 'x', client: client);
+    await expectLater(ai.recognize(Uint8List(0), width: 1, height: 1, delay: (_) => Duration.zero),
+        throwsA(isA<AiException>()));
+    expect(calls, 1);
   });
 }
