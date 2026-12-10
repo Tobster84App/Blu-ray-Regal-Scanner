@@ -126,6 +126,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onChanged: st.setGreenThreshold,
               ),
               const Divider(),
+              SwitchListTile(
+                title: Text(l10n.saveCameraPhotos),
+                subtitle: Text(l10n.saveCameraPhotosHelp),
+                value: st.saveCameraPhotos,
+                onChanged: st.setSaveCameraPhotos,
+              ),
+              const Divider(),
               const _AiSettings(),
               const Divider(),
               Padding(

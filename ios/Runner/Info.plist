@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Mit der Kamera aufgenommene Regalfotos werden im Album „DiscScanner“ gespeichert. / Shelf photos taken with the camera are saved to the “DiscScanner” album.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Die Kamera wird genutzt, um dein Regal zu fotografieren. / The camera is used to photograph your shelf.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

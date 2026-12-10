@@ -339,5 +339,15 @@
         "type": "int"
       }
     }
+  },
+  "saveCameraPhotos": "Kamerafotos in der Galerie speichern",
+  "saveCameraPhotosHelp": "Fotos, die du in der App aufnimmst, landen zusätzlich im Album „DiscScanner“.",
+  "galleryFailed": "Foto konnte nicht in der Galerie gespeichert werden: {message}",
+  "@galleryFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
   }
 }

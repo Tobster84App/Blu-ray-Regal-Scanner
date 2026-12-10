@@ -1,6 +1,8 @@
+import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../config/app_config.dart';
 import '../data/collection_repository.dart';
 import '../data/database.dart';
 import '../metadata/metadata_provider.dart';
@@ -50,6 +52,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
     // Ohne maxWidth/imageQuality liefert image_picker die volle Auflösung.
     final file = await ImagePicker().pickImage(source: source, requestFullMetadata: false);
     if (file == null || !mounted) return;
+    // Kamerafotos zusätzlich in der Galerie sichern (Album „DiscScanner“).
+    if (source == ImageSource.camera && _services.settings.saveCameraPhotos) {
+      Gal.putImage(file.path, album: appName).catchError((Object e) {
+        if (mounted) showSnack(context, l10n.galleryFailed('$e'));
+      });
+    }
     final bytes = await file.readAsBytes();
     if (!mounted) return;
     await Navigator.push(

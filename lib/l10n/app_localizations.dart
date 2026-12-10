@@ -1033,6 +1033,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{n} übernommen'**
   String historyAccepted(int n);
+
+  /// No description provided for @saveCameraPhotos.
+  ///
+  /// In de, this message translates to:
+  /// **'Kamerafotos in der Galerie speichern'**
+  String get saveCameraPhotos;
+
+  /// No description provided for @saveCameraPhotosHelp.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos, die du in der App aufnimmst, landen zusätzlich im Album „DiscScanner“.'**
+  String get saveCameraPhotosHelp;
+
+  /// No description provided for @galleryFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto konnte nicht in der Galerie gespeichert werden: {message}'**
+  String galleryFailed(String message);
 }
 
 class _AppLocalizationsDelegate

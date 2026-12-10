@@ -551,4 +551,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyAccepted(int n) {
     return '$n added';
   }
+
+  @override
+  String get saveCameraPhotos => 'Save camera photos to gallery';
+
+  @override
+  String get saveCameraPhotosHelp =>
+      'Photos you take in the app are also saved to the “DiscScanner” album.';
+
+  @override
+  String galleryFailed(String message) {
+    return 'Could not save photo to gallery: $message';
+  }
 }

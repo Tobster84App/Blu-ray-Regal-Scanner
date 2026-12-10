@@ -551,4 +551,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String historyAccepted(int n) {
     return '$n übernommen';
   }
+
+  @override
+  String get saveCameraPhotos => 'Kamerafotos in der Galerie speichern';
+
+  @override
+  String get saveCameraPhotosHelp =>
+      'Fotos, die du in der App aufnimmst, landen zusätzlich im Album „DiscScanner“.';
+
+  @override
+  String galleryFailed(String message) {
+    return 'Foto konnte nicht in der Galerie gespeichert werden: $message';
+  }
 }

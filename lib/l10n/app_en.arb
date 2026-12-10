@@ -155,5 +155,8 @@
   "history": "Scan history",
   "historyEmpty": "No scans yet. After each scan you'll find the photo and result here.",
   "historyDeleteConfirm": "Delete this scan and its photo? Movies already added stay in your collection.",
-  "historyAccepted": "{n} added"
+  "historyAccepted": "{n} added",
+  "saveCameraPhotos": "Save camera photos to gallery",
+  "saveCameraPhotosHelp": "Photos you take in the app are also saved to the “DiscScanner” album.",
+  "galleryFailed": "Could not save photo to gallery: {message}"
 }

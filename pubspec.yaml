@@ -49,6 +49,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  gal: ^3.0.1
 
 dev_dependencies:
   flutter_test:

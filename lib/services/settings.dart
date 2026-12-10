@@ -31,6 +31,7 @@ class Settings extends ChangeNotifier {
   static const _kGrid = 'gridView';
   static const _kTmdbKey = 'tmdbApiKey';
   static const _kAiEnabled = 'aiEnabled';
+  static const _kSaveCamera = 'saveCameraPhotos';
   static const _kAiBaseUrl = 'aiBaseUrl';
   static const _kAiModel = 'aiModel';
   static const _kAiKey = 'aiApiKey';
@@ -106,6 +107,14 @@ class Settings extends ChangeNotifier {
     } else {
       await _secure.write(key: _kTmdbKey, value: _tmdbKeyOverride);
     }
+    notifyListeners();
+  }
+
+  /// Mit der Kamera aufgenommene Fotos zusätzlich in der Galerie speichern.
+  bool get saveCameraPhotos => _prefs.getBool(_kSaveCamera) ?? true;
+
+  Future<void> setSaveCameraPhotos(bool v) async {
+    await _prefs.setBool(_kSaveCamera, v);
     notifyListeners();
   }
 
