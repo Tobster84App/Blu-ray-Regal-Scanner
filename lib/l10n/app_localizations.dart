@@ -985,6 +985,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bitte zuerst deinen Gemini-Schlüssel ins Feld „KI-Schlüssel“ einfügen.'**
   String get aiNoKey;
+
+  /// No description provided for @tmdbTestOk.
+  ///
+  /// In de, this message translates to:
+  /// **'TMDB-Schlüssel funktioniert.'**
+  String get tmdbTestOk;
+
+  /// No description provided for @modeAi.
+  ///
+  /// In de, this message translates to:
+  /// **'KI-Erkennung'**
+  String get modeAi;
+
+  /// No description provided for @modeOnDevice.
+  ///
+  /// In de, this message translates to:
+  /// **'Erkennung auf dem Gerät'**
+  String get modeOnDevice;
 }
 
 class _AppLocalizationsDelegate

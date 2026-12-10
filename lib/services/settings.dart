@@ -7,6 +7,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
 import '../recognition/ai_recognizer.dart';
 
+/// Bereinigt einen eingefügten Schlüssel: Leerzeichen/Zeilenumbrüche,
+/// Anführungszeichen, ein vorangestelltes „Bearer“ und Beschriftungen wie
+/// „API-Lesezugriffstoken: eyJ…“ werden entfernt.
+String normalizeApiKey(String raw) {
+  var k = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+  k = k.replaceAll(RegExp('^["\'\u201e\u201c\u201d\u201a\u2018\u2019`]+|["\'\u201e\u201c\u201d\u201a\u2018\u2019`]+\$'), '').trim();
+  k = k.replaceFirst(RegExp(r'^bearer\s+', caseSensitive: false), '');
+  final jwt = k.indexOf('eyJ');
+  if (jwt > 0) k = k.substring(jwt);
+  // Ein Schlüssel enthält keine Leerzeichen: das letzte Stück nehmen.
+  if (k.contains(' ')) k = k.split(' ').last;
+  return k.trim();
+}
+
 /// App-Einstellungen. Sprache und Schwellwert in SharedPreferences,
 /// API-Schlüssel verschlüsselt (flutter_secure_storage).
 class Settings extends ChangeNotifier {
@@ -79,14 +93,14 @@ class Settings extends ChangeNotifier {
   }
 
   /// Eigener Schlüssel aus den Einstellungen, sonst der aus dem Build.
-  String get tmdbApiKey =>
-      _tmdbKeyOverride.isNotEmpty ? _tmdbKeyOverride : buildTmdbApiKey;
+  String get tmdbApiKey => normalizeApiKey(
+      _tmdbKeyOverride.isNotEmpty ? _tmdbKeyOverride : buildTmdbApiKey);
 
   String get tmdbKeyOverride => _tmdbKeyOverride;
   bool get hasBuildTmdbKey => buildTmdbApiKey.isNotEmpty;
 
   Future<void> setTmdbKeyOverride(String v) async {
-    _tmdbKeyOverride = v.trim();
+    _tmdbKeyOverride = normalizeApiKey(v);
     if (_tmdbKeyOverride.isEmpty) {
       await _secure.delete(key: _kTmdbKey);
     } else {
@@ -113,7 +127,7 @@ class Settings extends ChangeNotifier {
   Future<void> setAiConfig({required String baseUrl, required String model, required String key}) async {
     await _prefs.setString(_kAiBaseUrl, baseUrl.trim().isEmpty ? AiRecognizer.defaultBaseUrl : baseUrl.trim());
     await _prefs.setString(_kAiModel, model.trim().isEmpty ? AiRecognizer.defaultModel : model.trim());
-    _aiKey = key.trim();
+    _aiKey = normalizeApiKey(key);
     if (_aiKey.isEmpty) {
       await _secure.delete(key: _kAiKey);
     } else {

@@ -523,4 +523,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aiNoKey =>
       'Bitte zuerst deinen Gemini-Schlüssel ins Feld „KI-Schlüssel“ einfügen.';
+
+  @override
+  String get tmdbTestOk => 'TMDB-Schlüssel funktioniert.';
+
+  @override
+  String get modeAi => 'KI-Erkennung';
+
+  @override
+  String get modeOnDevice => 'Erkennung auf dem Gerät';
 }

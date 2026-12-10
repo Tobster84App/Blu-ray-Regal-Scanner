@@ -32,7 +32,8 @@ class TmdbProvider implements MetadataProvider {
   ) async {
     final key = _apiKey().trim();
     if (key.isEmpty) throw MetadataException('Kein TMDB-Schlüssel');
-    final isBearer = key.startsWith('eyJ');
+    // v4-Lesezugriffstoken (JWT, beginnt mit „eyJ“) vs. kurzer v3-Schlüssel.
+    final isBearer = key.startsWith('eyJ') || key.length > 60;
     final uri = Uri.https(_base, '/3$path', {
       ...params,
       if (!isBearer) 'api_key': key,
@@ -55,6 +56,11 @@ class TmdbProvider implements MetadataProvider {
 
   static String? _img(String? path, String size) =>
       (path == null || path.isEmpty) ? null : '$imageBase$size$path';
+
+  /// Prüft den Schlüssel mit einer kleinen Anfrage.
+  Future<void> testConnection() async {
+    await _get('/configuration', const {});
+  }
 
   @override
   Future<List<SearchHit>> search(String query, {required String language}) async {

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/app_services.dart';
 import 'about_screen.dart';
 import 'common.dart';
+import '../metadata/tmdb_provider.dart';
 import '../recognition/ai_recognizer.dart';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -158,15 +159,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ],
                     const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: FilledButton(
-                        onPressed: () async {
-                          await st.setTmdbKeyOverride(_key.text);
-                          if (context.mounted) showSnack(context, l10n.save);
-                        },
-                        child: Text(l10n.save),
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () async {
+                            await st.setTmdbKeyOverride(_key.text);
+                            try {
+                              await (_s.metadata as TmdbProvider).testConnection();
+                              if (context.mounted) showSnack(context, l10n.tmdbTestOk);
+                            } on Exception catch (e) {
+                              if (context.mounted) showSnack(context, l10n.error('$e'));
+                            }
+                          },
+                          child: Text(l10n.aiTest),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: () async {
+                            await st.setTmdbKeyOverride(_key.text);
+                            if (context.mounted) showSnack(context, l10n.save);
+                          },
+                          child: Text(l10n.save),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -203,6 +219,16 @@ class _AiSettingsState extends State<_AiSettings> {
   late final _url = TextEditingController(text: _st.aiBaseUrl);
   bool _obscure = true;
   bool _testing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Sofort speichern – auch wer nach dem Einfügen einfach zurückgeht,
+    // behält den Schlüssel.
+    for (final c in [_key, _model, _url]) {
+      c.addListener(_save);
+    }
+  }
 
   @override
   void dispose() {

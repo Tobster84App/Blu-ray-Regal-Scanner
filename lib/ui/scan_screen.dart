@@ -36,6 +36,7 @@ class _ScanScreenState extends State<ScanScreen> {
   String? _progress;
   String? _error;
   String? _aiError;
+  bool _usedAi = false;
   PreparedImage? _prepared;
   List<SpineResult> _results = [];
   bool _drawMode = false;
@@ -107,6 +108,7 @@ class _ScanScreenState extends State<ScanScreen> {
           if (!mounted) return;
           setState(() {
             _results = results;
+            _usedAi = true;
             _progress = l10n.refiningFrames;
           });
           // Rahmen auf die genaueren ML-Kit-Rahmen einrasten.
@@ -383,7 +385,7 @@ class _ScanScreenState extends State<ScanScreen> {
                     ? l10n.drawSpineHint
                     : _results.isEmpty
                         ? l10n.noSpinesFound
-                        : '${l10n.scanSummary(counts[MatchStatus.green]!, counts[MatchStatus.yellow]!, counts[MatchStatus.red]!, counts[MatchStatus.grey]!)}\n${l10n.zoomHint}',
+                        : '${_usedAi ? l10n.modeAi : l10n.modeOnDevice} · ${l10n.scanSummary(counts[MatchStatus.green]!, counts[MatchStatus.yellow]!, counts[MatchStatus.red]!, counts[MatchStatus.grey]!)}\n${l10n.zoomHint}',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),

@@ -523,4 +523,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiNoKey =>
       'Please paste your Gemini key into the “AI key” field first.';
+
+  @override
+  String get tmdbTestOk => 'TMDB key works.';
+
+  @override
+  String get modeAi => 'AI recognition';
+
+  @override
+  String get modeOnDevice => 'On-device recognition';
 }

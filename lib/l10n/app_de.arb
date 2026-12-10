@@ -324,5 +324,8 @@
   "aiConsentAccept": "Einverstanden",
   "privacyAiTitle": "KI-Erkennung (optional)",
   "privacyAi": "Nur wenn du die KI-Erkennung mit eigenem Schlüssel einschaltest: Jedes Regalfoto wird verkleinert an Google Gemini (bzw. den eingestellten Anbieter) gesendet. Laut Google werden die Inhalte bei Nutzung aus der EU nicht zum Training verwendet, aber zeitweise zur Missbrauchserkennung gespeichert.",
-  "aiNoKey": "Bitte zuerst deinen Gemini-Schlüssel ins Feld „KI-Schlüssel“ einfügen."
+  "aiNoKey": "Bitte zuerst deinen Gemini-Schlüssel ins Feld „KI-Schlüssel“ einfügen.",
+  "tmdbTestOk": "TMDB-Schlüssel funktioniert.",
+  "modeAi": "KI-Erkennung",
+  "modeOnDevice": "Erkennung auf dem Gerät"
 }
