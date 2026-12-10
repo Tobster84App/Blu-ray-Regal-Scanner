@@ -215,7 +215,8 @@ List<Map<String, Object?>> _lenientParse(String text) {
 }
 
 /// Ordnet KI-Hüllen den (genaueren) ML-Kit-Rahmen zu: gleiche Reihenfolge von
-/// links nach rechts, größte waagerechte Überlappung. Gibt für jede KI-Hülle
+/// links nach rechts, größte waagerechte Überlappung; der ML-Kit-Rahmen muss
+/// mindestens 40 % so hoch sein wie der KI-Rahmen. Gibt für jede KI-Hülle
 /// den passenden ML-Kit-Index zurück (oder -1).
 List<int> snapToOcrSpines(List<AiSpine> ai, List<Spine> ocr) {
   final used = <int>{};
@@ -228,6 +229,9 @@ List<int> snapToOcrSpines(List<AiSpine> ai, List<Spine> ocr) {
     for (var j = 0; j < ocr.length; j++) {
       if (used.contains(j)) continue;
       final o = ocr[j].box;
+      // Nur auf ML-Kit-Rahmen einrasten, die einen großen Teil der Hülle
+      // abdecken – nicht auf kleine Logo-Stücke („Ultra HD“ oben).
+      if (o.height < b.height * 0.4) continue;
       final overlap = (b.right < o.right ? b.right : o.right) - (b.left > o.left ? b.left : o.left);
       final rel = overlap / (o.width < b.width ? o.width : b.width);
       if (rel > bestOverlap) {

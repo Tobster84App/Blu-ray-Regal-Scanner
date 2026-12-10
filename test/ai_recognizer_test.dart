@@ -52,6 +52,12 @@ void main() {
     expect(snapToOcrSpines(ai, ocr), [0, -1, 2]);
   });
 
+  test('Kein Einrasten auf kleine Logo-Stücke', () {
+    final logo = Spine(box: const Box(100, 0, 140, 20), polygon: const Box(100, 0, 140, 20).corners,
+        lines: const [], cleanedLines: const ['x'], format: null, cutOff: false);
+    expect(snapToOcrSpines([const AiSpine(title: 'A', box: Box(95, 0, 150, 100))], [logo]), [-1]);
+  });
+
   test('Fortsetzung: „Peter Hase 2“ bevorzugt Teil 2', () {
     final hits = [
       const SearchHit(id: '1', type: MediaType.movie, title: 'Peter Hase', popularity: 20),
