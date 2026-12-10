@@ -1,5 +1,6 @@
 import '../data/collection_repository.dart';
 import '../data/database.dart';
+import '../data/scan_history_repository.dart';
 import '../metadata/metadata_provider.dart';
 import '../metadata/tmdb_provider.dart';
 import 'settings.dart';
@@ -10,6 +11,7 @@ class AppServices {
     required this.settings,
     required this.repository,
     required this.metadata,
+    required this.history,
   });
 
   static late AppServices instance;
@@ -17,6 +19,7 @@ class AppServices {
   final Settings settings;
   final CollectionRepository repository;
   final MetadataProvider metadata;
+  final ScanHistoryRepository history;
 
   static Future<AppServices> create() async {
     final settings = await Settings.load();
@@ -25,6 +28,7 @@ class AppServices {
       settings: settings,
       repository: CollectionRepository(db),
       metadata: TmdbProvider(apiKey: () => settings.tmdbApiKey),
+      history: ScanHistoryRepository(db),
     );
   }
 }

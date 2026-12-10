@@ -328,5 +328,16 @@
   "tmdbTestOk": "TMDB-Schlüssel funktioniert.",
   "modeAi": "KI-Erkennung",
   "modeOnDevice": "Erkennung auf dem Gerät",
-  "aiRetry": "Erneut mit KI versuchen"
+  "aiRetry": "Erneut mit KI versuchen",
+  "history": "Scan-Verlauf",
+  "historyEmpty": "Noch keine Scans. Nach jedem Scan siehst du hier Foto und Ergebnis.",
+  "historyDeleteConfirm": "Diesen Scan samt Foto löschen? Bereits übernommene Filme bleiben in der Sammlung.",
+  "historyAccepted": "{n} übernommen",
+  "@historyAccepted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

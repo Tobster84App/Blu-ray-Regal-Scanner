@@ -1728,15 +1728,463 @@ class MediaItemsCompanion extends UpdateCompanion<MediaItem> {
   }
 }
 
+class $ScanRecordsTable extends ScanRecords
+    with TableInfo<$ScanRecordsTable, ScanRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ScanRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _photoPathMeta = const VerificationMeta(
+    'photoPath',
+  );
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+    'photo_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _widthMeta = const VerificationMeta('width');
+  @override
+  late final GeneratedColumn<int> width = GeneratedColumn<int>(
+    'width',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _heightMeta = const VerificationMeta('height');
+  @override
+  late final GeneratedColumn<int> height = GeneratedColumn<int>(
+    'height',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _usedAiMeta = const VerificationMeta('usedAi');
+  @override
+  late final GeneratedColumn<bool> usedAi = GeneratedColumn<bool>(
+    'used_ai',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("used_ai" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _resultsJsonMeta = const VerificationMeta(
+    'resultsJson',
+  );
+  @override
+  late final GeneratedColumn<String> resultsJson = GeneratedColumn<String>(
+    'results_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    photoPath,
+    width,
+    height,
+    usedAi,
+    resultsJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'scan_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScanRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('photo_path')) {
+      context.handle(
+        _photoPathMeta,
+        photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_photoPathMeta);
+    }
+    if (data.containsKey('width')) {
+      context.handle(
+        _widthMeta,
+        width.isAcceptableOrUnknown(data['width']!, _widthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_widthMeta);
+    }
+    if (data.containsKey('height')) {
+      context.handle(
+        _heightMeta,
+        height.isAcceptableOrUnknown(data['height']!, _heightMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_heightMeta);
+    }
+    if (data.containsKey('used_ai')) {
+      context.handle(
+        _usedAiMeta,
+        usedAi.isAcceptableOrUnknown(data['used_ai']!, _usedAiMeta),
+      );
+    }
+    if (data.containsKey('results_json')) {
+      context.handle(
+        _resultsJsonMeta,
+        resultsJson.isAcceptableOrUnknown(
+          data['results_json']!,
+          _resultsJsonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ScanRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScanRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      )!,
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}width'],
+      )!,
+      height: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}height'],
+      )!,
+      usedAi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}used_ai'],
+      )!,
+      resultsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}results_json'],
+      )!,
+    );
+  }
+
+  @override
+  $ScanRecordsTable createAlias(String alias) {
+    return $ScanRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class ScanRecord extends DataClass implements Insertable<ScanRecord> {
+  final int id;
+  final DateTime createdAt;
+  final String photoPath;
+  final int width;
+  final int height;
+  final bool usedAi;
+
+  /// Ergebnisse als JSON (siehe scan_record_codec.dart).
+  final String resultsJson;
+  const ScanRecord({
+    required this.id,
+    required this.createdAt,
+    required this.photoPath,
+    required this.width,
+    required this.height,
+    required this.usedAi,
+    required this.resultsJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['photo_path'] = Variable<String>(photoPath);
+    map['width'] = Variable<int>(width);
+    map['height'] = Variable<int>(height);
+    map['used_ai'] = Variable<bool>(usedAi);
+    map['results_json'] = Variable<String>(resultsJson);
+    return map;
+  }
+
+  ScanRecordsCompanion toCompanion(bool nullToAbsent) {
+    return ScanRecordsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      photoPath: Value(photoPath),
+      width: Value(width),
+      height: Value(height),
+      usedAi: Value(usedAi),
+      resultsJson: Value(resultsJson),
+    );
+  }
+
+  factory ScanRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScanRecord(
+      id: serializer.fromJson<int>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      photoPath: serializer.fromJson<String>(json['photoPath']),
+      width: serializer.fromJson<int>(json['width']),
+      height: serializer.fromJson<int>(json['height']),
+      usedAi: serializer.fromJson<bool>(json['usedAi']),
+      resultsJson: serializer.fromJson<String>(json['resultsJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'photoPath': serializer.toJson<String>(photoPath),
+      'width': serializer.toJson<int>(width),
+      'height': serializer.toJson<int>(height),
+      'usedAi': serializer.toJson<bool>(usedAi),
+      'resultsJson': serializer.toJson<String>(resultsJson),
+    };
+  }
+
+  ScanRecord copyWith({
+    int? id,
+    DateTime? createdAt,
+    String? photoPath,
+    int? width,
+    int? height,
+    bool? usedAi,
+    String? resultsJson,
+  }) => ScanRecord(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    photoPath: photoPath ?? this.photoPath,
+    width: width ?? this.width,
+    height: height ?? this.height,
+    usedAi: usedAi ?? this.usedAi,
+    resultsJson: resultsJson ?? this.resultsJson,
+  );
+  ScanRecord copyWithCompanion(ScanRecordsCompanion data) {
+    return ScanRecord(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
+      width: data.width.present ? data.width.value : this.width,
+      height: data.height.present ? data.height.value : this.height,
+      usedAi: data.usedAi.present ? data.usedAi.value : this.usedAi,
+      resultsJson: data.resultsJson.present
+          ? data.resultsJson.value
+          : this.resultsJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScanRecord(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('usedAi: $usedAi, ')
+          ..write('resultsJson: $resultsJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, createdAt, photoPath, width, height, usedAi, resultsJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScanRecord &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.photoPath == this.photoPath &&
+          other.width == this.width &&
+          other.height == this.height &&
+          other.usedAi == this.usedAi &&
+          other.resultsJson == this.resultsJson);
+}
+
+class ScanRecordsCompanion extends UpdateCompanion<ScanRecord> {
+  final Value<int> id;
+  final Value<DateTime> createdAt;
+  final Value<String> photoPath;
+  final Value<int> width;
+  final Value<int> height;
+  final Value<bool> usedAi;
+  final Value<String> resultsJson;
+  const ScanRecordsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
+    this.usedAi = const Value.absent(),
+    this.resultsJson = const Value.absent(),
+  });
+  ScanRecordsCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime createdAt,
+    required String photoPath,
+    required int width,
+    required int height,
+    this.usedAi = const Value.absent(),
+    this.resultsJson = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       photoPath = Value(photoPath),
+       width = Value(width),
+       height = Value(height);
+  static Insertable<ScanRecord> custom({
+    Expression<int>? id,
+    Expression<DateTime>? createdAt,
+    Expression<String>? photoPath,
+    Expression<int>? width,
+    Expression<int>? height,
+    Expression<bool>? usedAi,
+    Expression<String>? resultsJson,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (photoPath != null) 'photo_path': photoPath,
+      if (width != null) 'width': width,
+      if (height != null) 'height': height,
+      if (usedAi != null) 'used_ai': usedAi,
+      if (resultsJson != null) 'results_json': resultsJson,
+    });
+  }
+
+  ScanRecordsCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? createdAt,
+    Value<String>? photoPath,
+    Value<int>? width,
+    Value<int>? height,
+    Value<bool>? usedAi,
+    Value<String>? resultsJson,
+  }) {
+    return ScanRecordsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      photoPath: photoPath ?? this.photoPath,
+      width: width ?? this.width,
+      height: height ?? this.height,
+      usedAi: usedAi ?? this.usedAi,
+      resultsJson: resultsJson ?? this.resultsJson,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
+    if (width.present) {
+      map['width'] = Variable<int>(width.value);
+    }
+    if (height.present) {
+      map['height'] = Variable<int>(height.value);
+    }
+    if (usedAi.present) {
+      map['used_ai'] = Variable<bool>(usedAi.value);
+    }
+    if (resultsJson.present) {
+      map['results_json'] = Variable<String>(resultsJson.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScanRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('usedAi: $usedAi, ')
+          ..write('resultsJson: $resultsJson')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $MediaItemsTable mediaItems = $MediaItemsTable(this);
+  late final $ScanRecordsTable scanRecords = $ScanRecordsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [mediaItems];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [mediaItems, scanRecords];
   @override
   DriftDatabaseOptions get options =>
       const DriftDatabaseOptions(storeDateTimeAsText: true);
@@ -2481,10 +2929,255 @@ typedef $$MediaItemsTableProcessedTableManager =
       MediaItem,
       PrefetchHooks Function()
     >;
+typedef $$ScanRecordsTableCreateCompanionBuilder =
+    ScanRecordsCompanion Function({
+      Value<int> id,
+      required DateTime createdAt,
+      required String photoPath,
+      required int width,
+      required int height,
+      Value<bool> usedAi,
+      Value<String> resultsJson,
+    });
+typedef $$ScanRecordsTableUpdateCompanionBuilder =
+    ScanRecordsCompanion Function({
+      Value<int> id,
+      Value<DateTime> createdAt,
+      Value<String> photoPath,
+      Value<int> width,
+      Value<int> height,
+      Value<bool> usedAi,
+      Value<String> resultsJson,
+    });
+
+class $$ScanRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $ScanRecordsTable> {
+  $$ScanRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get usedAi => $composableBuilder(
+    column: $table.usedAi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resultsJson => $composableBuilder(
+    column: $table.resultsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ScanRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ScanRecordsTable> {
+  $$ScanRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get usedAi => $composableBuilder(
+    column: $table.usedAi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resultsJson => $composableBuilder(
+    column: $table.resultsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ScanRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ScanRecordsTable> {
+  $$ScanRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get photoPath =>
+      $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
+  GeneratedColumn<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => column);
+
+  GeneratedColumn<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => column);
+
+  GeneratedColumn<bool> get usedAi =>
+      $composableBuilder(column: $table.usedAi, builder: (column) => column);
+
+  GeneratedColumn<String> get resultsJson => $composableBuilder(
+    column: $table.resultsJson,
+    builder: (column) => column,
+  );
+}
+
+class $$ScanRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ScanRecordsTable,
+          ScanRecord,
+          $$ScanRecordsTableFilterComposer,
+          $$ScanRecordsTableOrderingComposer,
+          $$ScanRecordsTableAnnotationComposer,
+          $$ScanRecordsTableCreateCompanionBuilder,
+          $$ScanRecordsTableUpdateCompanionBuilder,
+          (
+            ScanRecord,
+            BaseReferences<_$AppDatabase, $ScanRecordsTable, ScanRecord>,
+          ),
+          ScanRecord,
+          PrefetchHooks Function()
+        > {
+  $$ScanRecordsTableTableManager(_$AppDatabase db, $ScanRecordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ScanRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ScanRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ScanRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> photoPath = const Value.absent(),
+                Value<int> width = const Value.absent(),
+                Value<int> height = const Value.absent(),
+                Value<bool> usedAi = const Value.absent(),
+                Value<String> resultsJson = const Value.absent(),
+              }) => ScanRecordsCompanion(
+                id: id,
+                createdAt: createdAt,
+                photoPath: photoPath,
+                width: width,
+                height: height,
+                usedAi: usedAi,
+                resultsJson: resultsJson,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime createdAt,
+                required String photoPath,
+                required int width,
+                required int height,
+                Value<bool> usedAi = const Value.absent(),
+                Value<String> resultsJson = const Value.absent(),
+              }) => ScanRecordsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                photoPath: photoPath,
+                width: width,
+                height: height,
+                usedAi: usedAi,
+                resultsJson: resultsJson,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ScanRecordsTable, ScanRecord>(table),
+                  BaseReferences<_$AppDatabase, $ScanRecordsTable, ScanRecord>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ScanRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ScanRecordsTable,
+      ScanRecord,
+      $$ScanRecordsTableFilterComposer,
+      $$ScanRecordsTableOrderingComposer,
+      $$ScanRecordsTableAnnotationComposer,
+      $$ScanRecordsTableCreateCompanionBuilder,
+      $$ScanRecordsTableUpdateCompanionBuilder,
+      (
+        ScanRecord,
+        BaseReferences<_$AppDatabase, $ScanRecordsTable, ScanRecord>,
+      ),
+      ScanRecord,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$MediaItemsTableTableManager get mediaItems =>
       $$MediaItemsTableTableManager(_db, _db.mediaItems);
+  $$ScanRecordsTableTableManager get scanRecords =>
+      $$ScanRecordsTableTableManager(_db, _db.scanRecords);
 }

@@ -9,6 +9,7 @@ import '../services/app_services.dart';
 import 'about_screen.dart';
 import 'common.dart';
 import 'detail_screen.dart';
+import 'history_screen.dart';
 import 'imprint_screen.dart';
 import 'privacy_screen.dart';
 import 'scan_screen.dart';
@@ -119,11 +120,13 @@ class _CollectionScreenState extends State<CollectionScreen> {
                         'settings' => const SettingsScreen(),
                         'imprint' => const ImprintScreen(),
                         'privacy' => const PrivacyScreen(),
+                        'history' => const HistoryScreen(),
                         _ => const AboutScreen(),
                       },
                     ),
                   ),
                   itemBuilder: (_) => [
+                    PopupMenuItem(value: 'history', child: Text(l10n.history)),
                     PopupMenuItem(value: 'settings', child: Text(l10n.settings)),
                     PopupMenuItem(value: 'about', child: Text(l10n.about)),
                     PopupMenuItem(value: 'privacy', child: Text(l10n.privacy)),

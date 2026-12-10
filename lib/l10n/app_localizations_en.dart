@@ -535,4 +535,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiRetry => 'Retry with AI';
+
+  @override
+  String get history => 'Scan history';
+
+  @override
+  String get historyEmpty =>
+      'No scans yet. After each scan you\'ll find the photo and result here.';
+
+  @override
+  String get historyDeleteConfirm =>
+      'Delete this scan and its photo? Movies already added stay in your collection.';
+
+  @override
+  String historyAccepted(int n) {
+    return '$n added';
+  }
 }

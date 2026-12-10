@@ -8,7 +8,9 @@ import '../metadata/metadata_provider.dart';
 import '../config/app_config.dart';
 import '../recognition/ai_recognizer.dart';
 import '../recognition/blocklist.dart';
+import '../data/database.dart';
 import '../recognition/format_detector.dart';
+import '../recognition/scan_record_codec.dart';
 import '../recognition/text_utils.dart';
 import '../recognition/matcher.dart';
 import '../recognition/models.dart';
@@ -22,8 +24,13 @@ import 'settings_screen.dart';
 
 /// Zeigt das Foto mit farbigen Rahmen um die erkannten Hüllen.
 class ScanScreen extends StatefulWidget {
-  const ScanScreen({super.key, required this.imageBytes});
-  final Uint8List imageBytes;
+  const ScanScreen({super.key, required Uint8List this.imageBytes}) : record = null;
+
+  /// Gespeicherten Scan aus dem Verlauf öffnen (ohne neue Erkennung).
+  const ScanScreen.fromHistory({super.key, required ScanRecord this.record}) : imageBytes = null;
+
+  final Uint8List? imageBytes;
+  final ScanRecord? record;
 
   @override
   State<ScanScreen> createState() => _ScanScreenState();
@@ -42,7 +49,25 @@ class _ScanScreenState extends State<ScanScreen> {
   bool _drawMode = false;
   Offset? _dragStart;
   Rect? _dragRect;
-  bool _anyAccepted = false;
+
+  /// Anzeige: Fotopfad und Maße (aus der Vorbereitung oder dem Verlauf).
+  String? _photoPath;
+  int _imgW = 0, _imgH = 0;
+
+  /// Eintrag im Scan-Verlauf (nach der ersten Erkennung angelegt).
+  int? _recordId;
+
+  Future<void> _saveHistory() async {
+    if (_photoPath == null || _results.isEmpty) return;
+    final json = encodeResults(_results);
+    final h = _services.history;
+    if (_recordId == null) {
+      _recordId = await h.create(
+          photoPath: _photoPath!, width: _imgW, height: _imgH, usedAi: _usedAi, resultsJson: json);
+    } else {
+      await h.updateResults(_recordId!, json);
+    }
+  }
 
   /// Erster Fehler der Titelsuche (z. B. ungültiger TMDB-Schlüssel).
   String? get _searchError {
@@ -55,15 +80,25 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   void initState() {
     super.initState();
+    final rec = widget.record;
+    if (rec != null) {
+      _recordId = rec.id;
+      _photoPath = rec.photoPath;
+      _imgW = rec.width;
+      _imgH = rec.height;
+      _usedAi = rec.usedAi;
+      _results = decodeResults(rec.resultsJson);
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _run());
   }
 
   @override
   void dispose() {
     _ocr.dispose();
-    // Foto löschen, wenn nichts übernommen wurde.
+    // Foto löschen, wenn es nicht im Verlauf gelandet ist.
     final path = _prepared?.path;
-    if (path != null && !_anyAccepted) {
+    if (path != null && _recordId == null) {
       File(path).delete().catchError((_) => File(path));
     }
     super.dispose();
@@ -77,9 +112,14 @@ class _ScanScreenState extends State<ScanScreen> {
       _progress = l10n.preparingImage;
     });
     try {
-      final prepared = _prepared ?? await _ocr.prepare(widget.imageBytes);
+      final prepared = _prepared ?? await _ocr.prepare(widget.imageBytes!);
       if (!mounted) return;
-      setState(() => _prepared = prepared);
+      setState(() {
+        _prepared = prepared;
+        _photoPath = prepared.path;
+        _imgW = prepared.width;
+        _imgH = prepared.height;
+      });
       final settings = _services.settings;
       final cfg = settings.recognitionConfig;
       void onStep(String step) {
@@ -127,6 +167,7 @@ class _ScanScreenState extends State<ScanScreen> {
             // ungefähre KI-Rahmen behalten
           }
           if (mounted) setState(() => _progress = null);
+          await _saveHistory();
           return;
         }
       }
@@ -150,6 +191,7 @@ class _ScanScreenState extends State<ScanScreen> {
               .toList();
           _progress = null;
         });
+        await _saveHistory();
         return;
       }
       final matcher = SpineMatcher(_services.metadata, cfg: cfg);
@@ -166,6 +208,7 @@ class _ScanScreenState extends State<ScanScreen> {
           _progress = null;
         });
       }
+      await _saveHistory();
     } on Exception catch (e) {
       if (mounted) {
         setState(() {
@@ -178,6 +221,7 @@ class _ScanScreenState extends State<ScanScreen> {
 
   /// Nach einem KI-Fehler: nur die Erkennung wiederholen (Foto bleibt).
   Future<void> _retryAi() async {
+    if (_prepared == null) return;
     setState(() {
       _results = [];
       _usedAi = false;
@@ -230,14 +274,14 @@ class _ScanScreenState extends State<ScanScreen> {
       final (outcome, _) = await _services.repository.addOrMerge(
         details,
         formats: formats,
-        scanPhotoPath: _prepared?.path,
+        scanPhotoPath: _photoPath,
       );
       setState(() {
         r.chosen = hit;
         r.accepted = true;
         r.status = MatchStatus.green;
-        _anyAccepted = true;
       });
+      await _saveHistory();
       return outcome;
     } on Exception catch (e) {
       if (mounted) showSnack(context, context.l10n.error('$e'));
@@ -337,7 +381,7 @@ class _ScanScreenState extends State<ScanScreen> {
           IconButton(
             tooltip: l10n.addMissingSpine,
             icon: Icon(_drawMode ? Icons.close : Icons.crop_free),
-            onPressed: _prepared == null ? null : () => setState(() => _drawMode = !_drawMode),
+            onPressed: _photoPath == null ? null : () => setState(() => _drawMode = !_drawMode),
           ),
         ],
       ),
@@ -390,7 +434,7 @@ class _ScanScreenState extends State<ScanScreen> {
               title: Text(l10n.error(_error!)),
               trailing: TextButton(onPressed: _run, child: Text(l10n.retry)),
             ),
-          if (_prepared != null && _progress == null)
+          if (_photoPath != null && _progress == null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: Text(
@@ -406,7 +450,7 @@ class _ScanScreenState extends State<ScanScreen> {
           Expanded(child: _buildImage()),
         ],
       ),
-      bottomNavigationBar: _prepared == null
+      bottomNavigationBar: _photoPath == null
           ? null
           : SafeArea(
               child: Padding(
@@ -428,12 +472,15 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Widget _buildImage() {
-    final ocr = _prepared;
-    if (ocr == null) {
-      return Center(child: Image.memory(widget.imageBytes, fit: BoxFit.contain, cacheWidth: 1200));
+    final path = _photoPath;
+    if (path == null) {
+      final bytes = widget.imageBytes;
+      return bytes == null
+          ? const SizedBox.shrink()
+          : Center(child: Image.memory(bytes, fit: BoxFit.contain, cacheWidth: 1200));
     }
     return LayoutBuilder(builder: (context, constraints) {
-      final iw = ocr.width.toDouble(), ih = ocr.height.toDouble();
+      final iw = _imgW.toDouble(), ih = _imgH.toDouble();
       final scale = (constraints.maxWidth / iw) < (constraints.maxHeight / ih)
           ? constraints.maxWidth / iw
           : constraints.maxHeight / ih;
@@ -444,7 +491,7 @@ class _ScanScreenState extends State<ScanScreen> {
         child: Stack(
           children: [
             Positioned.fill(
-              child: Image.file(File(ocr.path), fit: BoxFit.fill, cacheWidth: 3000),
+              child: Image.file(File(path), fit: BoxFit.fill, cacheWidth: 3000),
             ),
             Positioned.fill(
               child: CustomPaint(

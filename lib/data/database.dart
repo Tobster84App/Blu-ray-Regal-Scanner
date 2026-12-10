@@ -55,11 +55,34 @@ class MediaItems extends Table {
       ];
 }
 
-@DriftDatabase(tables: [MediaItems])
+/// Scan-Verlauf: Foto + Erkennungsergebnis, um später nachzusehen, was
+/// erkannt wurde.
+@DataClassName('ScanRecord')
+class ScanRecords extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get photoPath => text()();
+  IntColumn get width => integer()();
+  IntColumn get height => integer()();
+  BoolColumn get usedAi => boolean().withDefault(const Constant(false))();
+
+  /// Ergebnisse als JSON (siehe scan_record_codec.dart).
+  TextColumn get resultsJson => text().withDefault(const Constant('[]'))();
+}
+
+@DriftDatabase(tables: [MediaItems, ScanRecords])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'discscanner'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await m.createTable(scanRecords);
+        },
+      );
 }

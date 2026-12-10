@@ -1009,6 +1009,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Erneut mit KI versuchen'**
   String get aiRetry;
+
+  /// No description provided for @history.
+  ///
+  /// In de, this message translates to:
+  /// **'Scan-Verlauf'**
+  String get history;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Scans. Nach jedem Scan siehst du hier Foto und Ergebnis.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyDeleteConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Scan samt Foto löschen? Bereits übernommene Filme bleiben in der Sammlung.'**
+  String get historyDeleteConfirm;
+
+  /// No description provided for @historyAccepted.
+  ///
+  /// In de, this message translates to:
+  /// **'{n} übernommen'**
+  String historyAccepted(int n);
 }
 
 class _AppLocalizationsDelegate

@@ -535,4 +535,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiRetry => 'Erneut mit KI versuchen';
+
+  @override
+  String get history => 'Scan-Verlauf';
+
+  @override
+  String get historyEmpty =>
+      'Noch keine Scans. Nach jedem Scan siehst du hier Foto und Ergebnis.';
+
+  @override
+  String get historyDeleteConfirm =>
+      'Diesen Scan samt Foto löschen? Bereits übernommene Filme bleiben in der Sammlung.';
+
+  @override
+  String historyAccepted(int n) {
+    return '$n übernommen';
+  }
 }
