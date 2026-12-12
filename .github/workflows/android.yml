@@ -58,14 +58,14 @@ jobs:
             } > android/key.properties
             echo "Release-Signatur aktiv."
           else
-            echo "Kein Keystore-Secret – APK wird mit Debug-Schlüssel signiert."
+            echo "::warning::Kein Keystore-Secret – APK wird mit wechselndem Debug-Schlüssel signiert, Updates über die installierte App schlagen fehl."
           fi
       - run: flutter pub get
       - name: Testversion (mit TMDB-Schlüssel, nur als Artefakt)
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
-          flutter build apk --release --dart-define=TMDB_API_KEY="$TMDB_API_KEY"
+          flutter build apk --release --build-number="$GITHUB_RUN_NUMBER" --dart-define=TMDB_API_KEY="$TMDB_API_KEY"
           NAME=$(grep -oP 'APP_NAME = "\K[^"]+' lib/config/app_config.dart)
           VER=$(grep -oP '^version: \K[^+\s]+' pubspec.yaml)
           echo "APP_NAME=$NAME" >> "$GITHUB_ENV"
@@ -84,7 +84,7 @@ jobs:
       - name: Öffentliche APK (ohne Schlüssel)
         if: github.event_name != 'pull_request'
         run: |
-          flutter build apk --release
+          flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
           mkdir -p public
           cp build/app/outputs/flutter-apk/app-release.apk "public/${APP_NAME}.apk"
       - name: Release veröffentlichen
