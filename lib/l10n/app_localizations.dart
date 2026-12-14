@@ -1051,6 +1051,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Foto konnte nicht in der Galerie gespeichert werden: {message}'**
   String galleryFailed(String message);
+
+  /// No description provided for @dataSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Daten sichern'**
+  String get dataSection;
+
+  /// No description provided for @dataSectionHelp.
+  ///
+  /// In de, this message translates to:
+  /// **'Über das Teilen-Menü z. B. in Google Drive speichern. Fotos aus dem Scan-Verlauf sind nicht enthalten.'**
+  String get dataSectionHelp;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Tabelle exportieren (CSV)'**
+  String get exportCsv;
+
+  /// No description provided for @exportCsvHelp.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Excel oder Google Tabellen'**
+  String get exportCsvHelp;
+
+  /// No description provided for @backupCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup erstellen'**
+  String get backupCreate;
+
+  /// No description provided for @backupCreateHelp.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Filme mit deinen Angaben als Datei'**
+  String get backupCreateHelp;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup wiederherstellen'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreHelp.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup-Datei auswählen und einspielen'**
+  String get backupRestoreHelp;
+
+  /// No description provided for @exportEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Sammlung ist noch leer.'**
+  String get exportEmpty;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup wiederherstellen'**
+  String get restoreTitle;
+
+  /// No description provided for @restoreQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Backup enthält {n} Titel. Zusammenführen: vorhandene Titel bleiben, fehlende kommen dazu, deine Angaben aus dem Backup werden ergänzt. Ersetzen: die Sammlung wird vorher geleert.'**
+  String restoreQuestion(int n);
+
+  /// No description provided for @restoreMerge.
+  ///
+  /// In de, this message translates to:
+  /// **'Zusammenführen'**
+  String get restoreMerge;
+
+  /// No description provided for @restoreReplace.
+  ///
+  /// In de, this message translates to:
+  /// **'Ersetzen'**
+  String get restoreReplace;
+
+  /// No description provided for @restoreReplaceConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Wirklich die ganze Sammlung durch das Backup ersetzen? Titel, die nicht im Backup sind, gehen verloren.'**
+  String get restoreReplaceConfirm;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In de, this message translates to:
+  /// **'{created} neu, {updated} ergänzt'**
+  String restoreDone(int created, int updated);
 }
 
 class _AppLocalizationsDelegate

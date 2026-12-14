@@ -3,6 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../services/app_services.dart';
 import 'about_screen.dart';
 import 'common.dart';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../data/backup_service.dart';
+import '../data/database.dart';
 import '../metadata/tmdb_provider.dart';
 import '../recognition/ai_recognizer.dart';
 
@@ -125,6 +135,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 label: st.greenThreshold.toStringAsFixed(2),
                 onChanged: st.setGreenThreshold,
               ),
+              const Divider(),
+              const _DataSection(),
               const Divider(),
               SwitchListTile(
                 title: Text(l10n.saveCameraPhotos),
@@ -393,6 +405,152 @@ class _AiSettingsState extends State<_AiSettings> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Export (CSV), Backup und Wiederherstellen.
+class _DataSection extends StatefulWidget {
+  const _DataSection();
+
+  @override
+  State<_DataSection> createState() => _DataSectionState();
+}
+
+class _DataSectionState extends State<_DataSection> {
+  final _s = AppServices.instance;
+  bool _busy = false;
+
+  String _stamp() {
+    final d = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)}';
+  }
+
+  Future<void> _shareFile(String name, String content, String mime) async {
+    final dir = await getTemporaryDirectory();
+    final file = File(p.join(dir.path, name));
+    await file.writeAsString(content, encoding: utf8);
+    await SharePlus.instance.share(ShareParams(
+      files: [XFile(file.path, mimeType: mime, name: name)],
+      subject: name,
+    ));
+  }
+
+  Future<void> _run(Future<void> Function() job) async {
+    setState(() => _busy = true);
+    try {
+      await job();
+    } on Exception catch (e) {
+      if (mounted) showSnack(context, context.l10n.error('$e'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _exportCsv() => _run(() async {
+        final items = await _s.repository.all();
+        if (items.isEmpty) {
+          if (mounted) showSnack(context, context.l10n.exportEmpty);
+          return;
+        }
+        final german = _s.settings.languageCode == 'de';
+        await _shareFile('DiscScanner-Sammlung-${_stamp()}.csv', buildCsv(items, german: german), 'text/csv');
+      });
+
+  Future<void> _backup() => _run(() async {
+        final items = await _s.repository.all();
+        if (items.isEmpty) {
+          if (mounted) showSnack(context, context.l10n.exportEmpty);
+          return;
+        }
+        await _shareFile('DiscScanner-Backup-${_stamp()}.json', buildBackupJson(items), 'application/json');
+      });
+
+  Future<void> _restore() => _run(() async {
+        final l10n = context.l10n;
+        final picked = await FilePicker.pickFiles(type: FileType.any);
+        if (picked.isEmpty || !mounted) return;
+        final bytes = await picked.first.xFile.readAsBytes();
+        final List<MediaItem> items;
+        try {
+          items = parseBackupJson(utf8.decode(bytes, allowMalformed: true));
+        } on BackupException catch (e) {
+          if (mounted) showSnack(context, e.message);
+          return;
+        }
+        if (!mounted) return;
+        final mode = await showDialog<RestoreMode>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.restoreTitle),
+            content: Text(l10n.restoreQuestion(items.length)),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, RestoreMode.replace),
+                child: Text(l10n.restoreReplace),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, RestoreMode.merge),
+                child: Text(l10n.restoreMerge),
+              ),
+            ],
+          ),
+        );
+        if (mode == null) return;
+        if (mode == RestoreMode.replace && mounted) {
+          final sure = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              content: Text(l10n.restoreReplaceConfirm),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.restoreReplace)),
+              ],
+            ),
+          );
+          if (sure != true) return;
+        }
+        final r = await restoreBackup(_s.repository.db, _s.repository, items, mode: mode);
+        if (mounted) showSnack(context, l10n.restoreDone(r.created, r.updated));
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListTile(
+          title: Text(l10n.dataSection, style: Theme.of(context).textTheme.titleSmall),
+          subtitle: Text(l10n.dataSectionHelp),
+          trailing: _busy
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : null,
+        ),
+        ListTile(
+          leading: const Icon(Icons.table_chart_outlined),
+          title: Text(l10n.exportCsv),
+          subtitle: Text(l10n.exportCsvHelp),
+          enabled: !_busy,
+          onTap: _exportCsv,
+        ),
+        ListTile(
+          leading: const Icon(Icons.backup_outlined),
+          title: Text(l10n.backupCreate),
+          subtitle: Text(l10n.backupCreateHelp),
+          enabled: !_busy,
+          onTap: _backup,
+        ),
+        ListTile(
+          leading: const Icon(Icons.settings_backup_restore),
+          title: Text(l10n.backupRestore),
+          subtitle: Text(l10n.backupRestoreHelp),
+          enabled: !_busy,
+          onTap: _restore,
+        ),
+      ],
     );
   }
 }

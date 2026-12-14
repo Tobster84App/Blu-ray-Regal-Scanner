@@ -349,5 +349,37 @@
         "type": "String"
       }
     }
+  },
+  "dataSection": "Daten sichern",
+  "dataSectionHelp": "Über das Teilen-Menü z. B. in Google Drive speichern. Fotos aus dem Scan-Verlauf sind nicht enthalten.",
+  "exportCsv": "Als Tabelle exportieren (CSV)",
+  "exportCsvHelp": "Für Excel oder Google Tabellen",
+  "backupCreate": "Backup erstellen",
+  "backupCreateHelp": "Alle Filme mit deinen Angaben als Datei",
+  "backupRestore": "Backup wiederherstellen",
+  "backupRestoreHelp": "Backup-Datei auswählen und einspielen",
+  "exportEmpty": "Die Sammlung ist noch leer.",
+  "restoreTitle": "Backup wiederherstellen",
+  "restoreQuestion": "Das Backup enthält {n} Titel. Zusammenführen: vorhandene Titel bleiben, fehlende kommen dazu, deine Angaben aus dem Backup werden ergänzt. Ersetzen: die Sammlung wird vorher geleert.",
+  "@restoreQuestion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreMerge": "Zusammenführen",
+  "restoreReplace": "Ersetzen",
+  "restoreReplaceConfirm": "Wirklich die ganze Sammlung durch das Backup ersetzen? Titel, die nicht im Backup sind, gehen verloren.",
+  "restoreDone": "{created} neu, {updated} ergänzt",
+  "@restoreDone": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      }
+    }
   }
 }

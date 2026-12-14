@@ -37,8 +37,11 @@ Messung: `integration_test/ocr_eval_test.dart` im Emulator (CI-Job ocr-eval, Pro
 ## Scan-Verlauf (10.12.2026)
 Jeder Scan wird gespeichert (Tabelle `ScanRecords`, DB-Schema v2 mit Migration): Foto in App-Dokumenten, Maße, KI ja/nein, Ergebnisse als JSON (`scan_record_codec.dart`). Menü „Scan-Verlauf“ (`history_screen.dart`) öffnet `ScanScreen.fromHistory` ohne neue Erkennung; Übernehmen dort aktualisiert den Eintrag. Löschen entfernt Eintrag + Foto. Zusätzlich werden NUR Kamerafotos per Paket `gal` 3.0.1 ins Galerie-Album „DiscScanner“ gespeichert (Schalter in Einstellungen, Standard an; F33a/F34).
 
+## Export & Backup (14.12.2026)
+`lib/data/backup_service.dart` + Einstellungen „Daten sichern“: CSV (Semikolon, UTF-8-BOM, Sprache der App), JSON-Backup (`app: DiscScanner`, `format: 1`, MediaItem.toJson ohne id/scanPhotoPath, keine Fotos), Wiederherstellen per `file_picker` 13.4.0 (bewusst nicht die 1 Tag alte 13.6.3) mit Zusammenführen (Formate/Flags ODER, Bewertung/Standort/Notizen aus Backup, Filmdaten des Geräts bleiben) oder Ersetzen (mit zweiter Rückfrage). Teilen per `share_plus` 13.3.1.
+
 ## Phasen
-1 MVP (in Arbeit) · 2 Export/Backup, KI-Modus (Gemini, eigener Schlüssel – vorher Gratis-Tarif-Bedingungen prüfen und berichten), Poster offline, Feinschliff · 3 iOS (Codemagic).
+1 MVP (fertig, auf Gerät getestet) · 2 Export/Backup (gebaut 14.12.), KI-Modus (Gemini, eigener Schlüssel – vorher Gratis-Tarif-Bedingungen prüfen und berichten), Poster offline, Feinschliff · 3 iOS (Codemagic).
 
 ## Offen
 - TMDB-Logo als Asset fehlt (themoviedb.org hier gesperrt) – `assets/tmdb_logo.png` ergänzen und in pubspec eintragen.

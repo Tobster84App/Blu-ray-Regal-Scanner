@@ -563,4 +563,55 @@ class AppLocalizationsDe extends AppLocalizations {
   String galleryFailed(String message) {
     return 'Foto konnte nicht in der Galerie gespeichert werden: $message';
   }
+
+  @override
+  String get dataSection => 'Daten sichern';
+
+  @override
+  String get dataSectionHelp =>
+      'Über das Teilen-Menü z. B. in Google Drive speichern. Fotos aus dem Scan-Verlauf sind nicht enthalten.';
+
+  @override
+  String get exportCsv => 'Als Tabelle exportieren (CSV)';
+
+  @override
+  String get exportCsvHelp => 'Für Excel oder Google Tabellen';
+
+  @override
+  String get backupCreate => 'Backup erstellen';
+
+  @override
+  String get backupCreateHelp => 'Alle Filme mit deinen Angaben als Datei';
+
+  @override
+  String get backupRestore => 'Backup wiederherstellen';
+
+  @override
+  String get backupRestoreHelp => 'Backup-Datei auswählen und einspielen';
+
+  @override
+  String get exportEmpty => 'Die Sammlung ist noch leer.';
+
+  @override
+  String get restoreTitle => 'Backup wiederherstellen';
+
+  @override
+  String restoreQuestion(int n) {
+    return 'Das Backup enthält $n Titel. Zusammenführen: vorhandene Titel bleiben, fehlende kommen dazu, deine Angaben aus dem Backup werden ergänzt. Ersetzen: die Sammlung wird vorher geleert.';
+  }
+
+  @override
+  String get restoreMerge => 'Zusammenführen';
+
+  @override
+  String get restoreReplace => 'Ersetzen';
+
+  @override
+  String get restoreReplaceConfirm =>
+      'Wirklich die ganze Sammlung durch das Backup ersetzen? Titel, die nicht im Backup sind, gehen verloren.';
+
+  @override
+  String restoreDone(int created, int updated) {
+    return '$created neu, $updated ergänzt';
+  }
 }

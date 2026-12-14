@@ -563,4 +563,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String galleryFailed(String message) {
     return 'Could not save photo to gallery: $message';
   }
+
+  @override
+  String get dataSection => 'Back up data';
+
+  @override
+  String get dataSectionHelp =>
+      'Save e.g. to Google Drive via the share menu. Photos from the scan history are not included.';
+
+  @override
+  String get exportCsv => 'Export as table (CSV)';
+
+  @override
+  String get exportCsvHelp => 'For Excel or Google Sheets';
+
+  @override
+  String get backupCreate => 'Create backup';
+
+  @override
+  String get backupCreateHelp => 'All movies with your details as a file';
+
+  @override
+  String get backupRestore => 'Restore backup';
+
+  @override
+  String get backupRestoreHelp => 'Pick a backup file and restore it';
+
+  @override
+  String get exportEmpty => 'The collection is still empty.';
+
+  @override
+  String get restoreTitle => 'Restore backup';
+
+  @override
+  String restoreQuestion(int n) {
+    return 'The backup contains $n titles. Merge: existing titles stay, missing ones are added, your details from the backup are added. Replace: the collection is emptied first.';
+  }
+
+  @override
+  String get restoreMerge => 'Merge';
+
+  @override
+  String get restoreReplace => 'Replace';
+
+  @override
+  String get restoreReplaceConfirm =>
+      'Really replace the whole collection with the backup? Titles not in the backup will be lost.';
+
+  @override
+  String restoreDone(int created, int updated) {
+    return '$created new, $updated updated';
+  }
 }

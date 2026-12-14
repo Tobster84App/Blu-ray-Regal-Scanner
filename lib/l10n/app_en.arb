@@ -158,5 +158,20 @@
   "historyAccepted": "{n} added",
   "saveCameraPhotos": "Save camera photos to gallery",
   "saveCameraPhotosHelp": "Photos you take in the app are also saved to the “DiscScanner” album.",
-  "galleryFailed": "Could not save photo to gallery: {message}"
+  "galleryFailed": "Could not save photo to gallery: {message}",
+  "dataSection": "Back up data",
+  "dataSectionHelp": "Save e.g. to Google Drive via the share menu. Photos from the scan history are not included.",
+  "exportCsv": "Export as table (CSV)",
+  "exportCsvHelp": "For Excel or Google Sheets",
+  "backupCreate": "Create backup",
+  "backupCreateHelp": "All movies with your details as a file",
+  "backupRestore": "Restore backup",
+  "backupRestoreHelp": "Pick a backup file and restore it",
+  "exportEmpty": "The collection is still empty.",
+  "restoreTitle": "Restore backup",
+  "restoreQuestion": "The backup contains {n} titles. Merge: existing titles stay, missing ones are added, your details from the backup are added. Replace: the collection is emptied first.",
+  "restoreMerge": "Merge",
+  "restoreReplace": "Replace",
+  "restoreReplaceConfirm": "Really replace the whole collection with the backup? Titles not in the backup will be lost.",
+  "restoreDone": "{created} new, {updated} updated"
 }
