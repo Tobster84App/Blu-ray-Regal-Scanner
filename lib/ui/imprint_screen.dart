@@ -33,7 +33,7 @@ class ImprintScreen extends StatelessWidget {
             child: Image.asset(
               dark ? 'assets/kerndigit_logo_dark.png' : 'assets/kerndigit_logo.png',
               height: 44,
-              semanticLabel: 'KernDigit',
+              semanticLabel: companyName,
             ),
           ),
           const SizedBox(height: 24),
@@ -44,7 +44,7 @@ class ImprintScreen extends StatelessWidget {
           ],
           Text(l10n.imprintLegalBasis, style: h),
           const SizedBox(height: 4),
-          Text([providerName, ...providerAddress, l10n.country].join('\n')),
+          Text([companyName, l10n.imprintOwner(providerName), ...providerAddress, l10n.country].join('\n')),
           const SizedBox(height: 20),
           Text(l10n.contact, style: h),
           const SizedBox(height: 4),

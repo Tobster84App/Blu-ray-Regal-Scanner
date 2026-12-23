@@ -32,7 +32,7 @@ void main() {
     await seed();
     final json = buildBackupJson(await repo.all());
     expect(json, isNot(contains('/foto.jpg')));
-    final parsed = parseBackupJson(json);
+    final parsed = parseBackupJson(json).items;
     expect(parsed.length, 2);
     final r = await restoreBackup(db, repo, parsed, mode: RestoreMode.replace);
     expect(r.created, 2);
@@ -48,7 +48,7 @@ void main() {
 
   test('Zusammenführen: nichts doppelt, Formate und eigene Angaben ergänzt', () async {
     await seed();
-    final backup = parseBackupJson(buildBackupJson(await repo.all()));
+    final backup = parseBackupJson(buildBackupJson(await repo.all())).items;
     // Gerät hat inzwischen eine Blu-ray von Joker ergänzt, aber keine Notiz.
     final joker = (await repo.all()).firstWhere((i) => i.title == 'Joker');
     await repo.updateFields(joker.id, const MediaItemsCompanion(hasBluray: Value(true), notes: Value(null)));
@@ -67,6 +67,16 @@ void main() {
     expect(() => parseBackupJson('kein json'), throwsA(isA<BackupException>()));
     expect(() => parseBackupJson('{"app":"Anders","items":[]}'), throwsA(isA<BackupException>()));
     expect(() => parseBackupJson('{"app":"DiscScanner","format":99,"items":[]}'), throwsA(isA<BackupException>()));
+  });
+
+  test('Unlesbares Backup wird abgelehnt statt die Sammlung zu leeren', () async {
+    expect(() => parseBackupJson('{"app":"DiscScanner","format":1,"items":[{"title":"kaputt"}]}'),
+        throwsA(isA<BackupException>().having((e) => e.error, 'error', BackupError.unreadable)));
+    expect(() => parseBackupJson('{"app":"DiscScanner","format":1,"items":[]}'), throwsA(isA<BackupException>()));
+    await seed();
+    final json = buildBackupJson(await repo.all()).replaceFirst('"title": "Joker"', '"title": 5');
+    final c = parseBackupJson(json);
+    expect((c.items.length, c.skipped), (1, 1));
   });
 
   test('CSV: Semikolon, Anführungszeichen, BOM, Kopfzeile', () async {

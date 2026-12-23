@@ -46,6 +46,15 @@ class PreparedImage {
   /// Verkleinerte Fassung für die KI (spart Upload; KI-Kosten hängen nicht
   /// von der Auflösung ab).
   final Uint8List aiJpeg;
+
+  /// Gedrehte Hilfsbilder löschen. Erst aufrufen, wenn sie sicher nicht mehr
+  /// gebraucht werden (auch nicht für einen erneuten Versuch).
+  Future<void> deleteTemporary() async {
+    for (final path in rotated.values) {
+      final f = File(path);
+      if (await f.exists()) await f.delete();
+    }
+  }
 }
 
 /// EXIF-Drehung anwenden, als JPEG speichern und ±90° gedrehte Kopien
@@ -124,12 +133,11 @@ Future<List<String>> _cropLines((String, List<List<double>>, String) args) async
 
 /// Texterkennung mit Google ML Kit (auf dem Gerät).
 ///
-/// 1. Ein Durchlauf über das ganze Foto. ML Kit erkennt auch senkrechte
-///    Schrift, legt die Leserichtung aber offenbar für größere Bereiche fest –
-///    Titel, die von unten nach oben laufen, kommen dann „auf dem Kopf“ als
-///    Buchstabensalat mit geringer Sicherheit heraus.
-/// 2. Jede unsichere Zeile wird deshalb einzeln ausgeschnitten und in beiden
-///    Leserichtungen nachgelesen; die sicherere Lesung gewinnt.
+/// 1. [readLines]: Durchläufe über das Foto und die ±90° gedrehten Kopien.
+///    ML Kit liest Titel, die von unten nach oben laufen, dabei oft „auf dem
+///    Kopf“ als Buchstabensalat mit geringer Sicherheit.
+/// 2. [recheck]: Jede unsichere Zeile wird einzeln ausgeschnitten und in der
+///    umgekehrten Leserichtung nachgelesen; die sicherere Lesung gewinnt.
 class OcrService {
   final _recognizer = TextRecognizer(script: TextRecognitionScript.latin);
 
@@ -142,23 +150,26 @@ class OcrService {
     return compute(_prepare, (bytes, scans.path, tmp.path));
   }
 
+  /// Vollständige Erkennung: alle Durchläufe plus Nachlesen.
   Future<OcrResult> recognize(
     Uint8List bytes, {
     void Function(String step)? onStep,
   }) async {
     onStep?.call('prepare');
-    return recognizePrepared(await prepare(bytes), onStep: onStep);
+    final prepared = await prepare(bytes);
+    return recheck(await readLines(prepared, onStep: onStep), onStep: onStep);
   }
 
-  Future<OcrResult> recognizePrepared(
+  /// Die drei Durchläufe über das ganze Foto, ohne Nachlesen. Reicht für die
+  /// Rahmen, wenn die Titel von der KI kommen.
+  ///
+  /// Drei Durchläufe, weil ML Kit in den gedrehten Bildern zusätzliche Zeilen
+  /// findet (gemessen 22.11.2026), auch wenn es Schrift meist selbst dreht.
+  Future<OcrResult> readLines(
     PreparedImage prepared, {
     void Function(String step)? onStep,
   }) async {
-    final tmp = await getTemporaryDirectory();
     final w = prepared.width.toDouble(), h = prepared.height.toDouble();
-
-    // Drei Durchläufe: ML Kit findet in den gedrehten Bildern zusätzliche
-    // Zeilen (gemessen 22.11.2026), auch wenn es Schrift meist selbst dreht.
     final lines = <OcrLine>[];
     for (final rotation in ScanRotation.values) {
       onStep?.call(rotation == ScanRotation.none ? 'ocr' : 'ocr2');
@@ -182,10 +193,15 @@ class OcrService {
           ));
         }
       }
-      if (rotation != ScanRotation.none) {
-        await File(path).delete().catchError((_) => File(path));
-      }
     }
+    return OcrResult(lines: lines, width: w, height: h, imagePath: prepared.path);
+  }
+
+  /// Liest unsichere Zeilen einzeln in umgekehrter Richtung nach (dauert am
+  /// längsten; nur nötig, wenn die Titel vom Gerät kommen).
+  Future<OcrResult> recheck(OcrResult ocr, {void Function(String step)? onStep}) async {
+    final tmp = await getTemporaryDirectory();
+    final lines = [...ocr.lines];
 
     // Unsichere Zeilen nachlesen (Logos und Nummern nicht).
     final candidates = [
@@ -201,7 +217,7 @@ class OcrService {
       final specs = [
         for (final i in chosen) [for (final c in lines[i].corners) ...[c.x, c.y]],
       ];
-      final crops = await compute(_cropLines, (prepared.path, specs, tmp.path));
+      final crops = await compute(_cropLines, (ocr.imagePath, specs, tmp.path));
       for (var k = 0; k < chosen.length && k < crops.length; k++) {
         final path = crops[k];
         if (path.isEmpty) continue;
@@ -221,7 +237,7 @@ class OcrService {
         }
       }
     }
-    return OcrResult(lines: lines, width: w, height: h, imagePath: prepared.path);
+    return OcrResult(lines: lines, width: ocr.width, height: ocr.height, imagePath: ocr.imagePath);
   }
 
   /// Liest einen Ausschnitt. Es zählen nur Zeilen auf der Mittellinie des

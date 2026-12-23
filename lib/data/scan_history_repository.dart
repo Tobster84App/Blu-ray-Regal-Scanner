@@ -29,9 +29,11 @@ class ScanHistoryRepository {
             resultsJson: Value(resultsJson),
           ));
 
-  Future<void> updateResults(int id, String resultsJson) =>
-      (db.update(db.scanRecords)..where((t) => t.id.equals(id)))
-          .write(ScanRecordsCompanion(resultsJson: Value(resultsJson)));
+  Future<void> updateResults(int id, String resultsJson, {bool? usedAi}) =>
+      (db.update(db.scanRecords)..where((t) => t.id.equals(id))).write(ScanRecordsCompanion(
+        resultsJson: Value(resultsJson),
+        usedAi: usedAi == null ? const Value.absent() : Value(usedAi),
+      ));
 
   /// Eintrag und Foto löschen.
   Future<void> delete(ScanRecord r) async {

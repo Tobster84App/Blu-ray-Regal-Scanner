@@ -9,11 +9,20 @@ import 'database.dart';
 const backupApp = 'DiscScanner';
 const backupFormatVersion = 1;
 
+enum BackupError { notABackup, newerFormat, unreadable }
+
 class BackupException implements Exception {
-  BackupException(this.message);
-  final String message;
+  BackupException(this.error);
+  final BackupError error;
   @override
-  String toString() => message;
+  String toString() => 'BackupException(${error.name})';
+}
+
+/// Eingelesenes Backup; [skipped] = Einträge, die nicht lesbar waren.
+class BackupContent {
+  const BackupContent(this.items, this.skipped);
+  final List<MediaItem> items;
+  final int skipped;
 }
 
 enum RestoreMode {
@@ -45,32 +54,34 @@ String buildBackupJson(List<MediaItem> items, {DateTime? now}) {
 }
 
 /// Liest ein Backup ein und prüft das Format.
-List<MediaItem> parseBackupJson(String text) {
+BackupContent parseBackupJson(String text) {
   Object? decoded;
   try {
     decoded = jsonDecode(text);
   } on FormatException {
-    throw BackupException('Die Datei ist kein gültiges Backup (kein JSON).');
+    throw BackupException(BackupError.notABackup);
   }
   if (decoded is! Map || decoded['app'] != backupApp || decoded['items'] is! List) {
-    throw BackupException('Die Datei ist kein $backupApp-Backup.');
+    throw BackupException(BackupError.notABackup);
   }
   final format = decoded['format'];
   if (format is! int || format > backupFormatVersion) {
-    throw BackupException('Dieses Backup stammt aus einer neueren App-Version. Bitte die App aktualisieren.');
+    throw BackupException(BackupError.newerFormat);
   }
   final out = <MediaItem>[];
-  for (final raw in (decoded['items'] as List).whereType<Map>()) {
-    final m = Map<String, dynamic>.from(raw)
-      ..['id'] = 0
-      ..['scanPhotoPath'] = null;
+  var skipped = 0;
+  for (final raw in decoded['items'] as List) {
     try {
-      out.add(MediaItem.fromJson(m));
+      out.add(MediaItem.fromJson(Map<String, dynamic>.from(raw as Map)
+        ..['id'] = 0
+        ..['scanPhotoPath'] = null));
     } on Object {
-      // Einzelnen kaputten Eintrag überspringen.
+      skipped++;
     }
   }
-  return out;
+  // Ohne einen einzigen lesbaren Titel würde „Ersetzen“ nur löschen.
+  if (out.isEmpty) throw BackupException(BackupError.unreadable);
+  return BackupContent(out, skipped);
 }
 
 /// Spielt ein Backup ein.

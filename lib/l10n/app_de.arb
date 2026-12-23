@@ -381,5 +381,25 @@
         "type": "int"
       }
     }
+  },
+  "imprintOwner": "Inhaber: {name}",
+  "@imprintOwner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicateHint": "Dieser Titel wurde auf dem Foto mehrfach erkannt. Bitte prüfen, ob es ein anderer Teil ist.",
+  "backupNotValid": "Die Datei ist kein DiscScanner-Backup.",
+  "backupNewer": "Dieses Backup stammt aus einer neueren App-Version. Bitte die App aktualisieren.",
+  "backupUnreadable": "Das Backup enthält keine lesbaren Titel. Deine Sammlung bleibt unverändert.",
+  "backupSkipped": "Achtung: {n} Einträge im Backup sind nicht lesbar und fehlen.",
+  "@backupSkipped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

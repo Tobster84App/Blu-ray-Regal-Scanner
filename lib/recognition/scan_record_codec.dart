@@ -23,6 +23,7 @@ String encodeResults(List<SpineResult> results) => jsonEncode([
           'accepted': r.accepted,
           'manual': r.manual,
           'ai': r.fromAi,
+          if (r.duplicate) 'dup': true,
           if (r.error != null) 'error': r.error,
         },
     ]);
@@ -50,6 +51,7 @@ List<SpineResult> decodeResults(String json) {
         error: m['error'] as String?,
       )
         ..chosen = m['chosen'] == null ? null : _hitFromJson(m['chosen'] as Map<String, dynamic>)
+        ..duplicate = m['dup'] == true
         ..accepted = m['accepted'] == true,
   ];
 }

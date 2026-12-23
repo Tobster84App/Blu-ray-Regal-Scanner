@@ -5,7 +5,11 @@
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
+    <!-- Keine automatische Sicherung ins Google-Konto: Daten bleiben auf dem
+         Gerät, gesichert wird über das Backup in den Einstellungen. -->
     <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:requestLegacyExternalStorage="true"
         android:label="${appName}"
         android:name="${applicationName}"

@@ -18,7 +18,7 @@ void main() {
     await t.pumpWidget(app(const Locale('de'), Brightness.light));
     await t.pumpAndSettle();
     expect(find.text('Angaben gemäß § 5 DDG'), findsOneWidget);
-    expect(find.textContaining(providerName), findsWidgets);
+    expect(find.textContaining('$companyName\nInhaber: $providerName'), findsOneWidget);
     final img = t.widget<Image>(find.byType(Image));
     expect((img.image as AssetImage).assetName, 'assets/kerndigit_logo.png');
   });

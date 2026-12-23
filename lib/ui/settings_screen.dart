@@ -12,7 +12,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/backup_service.dart';
-import '../data/database.dart';
 import '../metadata/tmdb_provider.dart';
 import '../recognition/ai_recognizer.dart';
 
@@ -472,11 +471,17 @@ class _DataSectionState extends State<_DataSection> {
         final picked = await FilePicker.pickFiles(type: FileType.any);
         if (picked.isEmpty || !mounted) return;
         final bytes = await picked.first.xFile.readAsBytes();
-        final List<MediaItem> items;
+        final BackupContent backup;
         try {
-          items = parseBackupJson(utf8.decode(bytes, allowMalformed: true));
+          backup = parseBackupJson(utf8.decode(bytes, allowMalformed: true));
         } on BackupException catch (e) {
-          if (mounted) showSnack(context, e.message);
+          if (mounted) {
+            showSnack(context, switch (e.error) {
+              BackupError.notABackup => l10n.backupNotValid,
+              BackupError.newerFormat => l10n.backupNewer,
+              BackupError.unreadable => l10n.backupUnreadable,
+            });
+          }
           return;
         }
         if (!mounted) return;
@@ -484,7 +489,10 @@ class _DataSectionState extends State<_DataSection> {
           context: context,
           builder: (ctx) => AlertDialog(
             title: Text(l10n.restoreTitle),
-            content: Text(l10n.restoreQuestion(items.length)),
+            content: Text([
+              if (backup.skipped > 0) l10n.backupSkipped(backup.skipped),
+              l10n.restoreQuestion(backup.items.length),
+            ].join('\n\n')),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
               TextButton(
@@ -512,7 +520,7 @@ class _DataSectionState extends State<_DataSection> {
           );
           if (sure != true) return;
         }
-        final r = await restoreBackup(_s.repository.db, _s.repository, items, mode: mode);
+        final r = await restoreBackup(_s.repository.db, _s.repository, backup.items, mode: mode);
         if (mounted) showSnack(context, l10n.restoreDone(r.created, r.updated));
       });
 

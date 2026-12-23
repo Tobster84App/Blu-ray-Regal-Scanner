@@ -9,6 +9,7 @@ import '../config/app_config.dart';
 import '../recognition/ai_recognizer.dart';
 import '../recognition/blocklist.dart';
 import '../data/database.dart';
+import '../data/scan_history_writer.dart';
 import '../recognition/format_detector.dart';
 import '../recognition/scan_record_codec.dart';
 import '../recognition/text_utils.dart';
@@ -24,10 +25,17 @@ import 'settings_screen.dart';
 
 /// Zeigt das Foto mit farbigen Rahmen um die erkannten Hüllen.
 class ScanScreen extends StatefulWidget {
-  const ScanScreen({super.key, required Uint8List this.imageBytes}) : record = null;
+  const ScanScreen({super.key, required Uint8List this.imageBytes, this.ocr, this.ai}) : record = null;
 
   /// Gespeicherten Scan aus dem Verlauf öffnen (ohne neue Erkennung).
-  const ScanScreen.fromHistory({super.key, required ScanRecord this.record}) : imageBytes = null;
+  const ScanScreen.fromHistory({super.key, required ScanRecord this.record})
+      : imageBytes = null,
+        ocr = null,
+        ai = null;
+
+  /// Nur für Tests: Erkennung ersetzen.
+  final OcrService? ocr;
+  final AiRecognizer? ai;
 
   final Uint8List? imageBytes;
   final ScanRecord? record;
@@ -38,7 +46,7 @@ class ScanScreen extends StatefulWidget {
 
 class _ScanScreenState extends State<ScanScreen> {
   final _services = AppServices.instance;
-  final _ocr = OcrService();
+  late final OcrService _ocr;
 
   String? _progress;
   String? _error;
@@ -54,19 +62,18 @@ class _ScanScreenState extends State<ScanScreen> {
   String? _photoPath;
   int _imgW = 0, _imgH = 0;
 
-  /// Eintrag im Scan-Verlauf (nach der ersten Erkennung angelegt).
-  int? _recordId;
+  /// Eintrag im Scan-Verlauf.
+  late final ScanHistoryWriter _history;
+
+  /// ML-Kit-Ergebnis; bleibt für „Erneut mit KI versuchen“ erhalten.
+  Future<OcrResult>? _lines;
+  bool _accepting = false;
 
   Future<void> _saveHistory() async {
-    if (_photoPath == null || _results.isEmpty) return;
-    final json = encodeResults(_results);
-    final h = _services.history;
-    if (_recordId == null) {
-      _recordId = await h.create(
-          photoPath: _photoPath!, width: _imgW, height: _imgH, usedAi: _usedAi, resultsJson: json);
-    } else {
-      await h.updateResults(_recordId!, json);
-    }
+    final path = _photoPath;
+    if (path == null || _results.isEmpty) return;
+    await _history.save(
+        photoPath: path, width: _imgW, height: _imgH, usedAi: _usedAi, resultsJson: encodeResults(_results));
   }
 
   /// Erster Fehler der Titelsuche (z. B. ungültiger TMDB-Schlüssel).
@@ -80,9 +87,11 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   void initState() {
     super.initState();
+    // Hier anlegen: beim Aufräumen nach dem Verlassen gibt es `widget` nicht mehr.
+    _ocr = widget.ocr ?? OcrService();
+    _history = ScanHistoryWriter(_services.history, recordId: widget.record?.id);
     final rec = widget.record;
     if (rec != null) {
-      _recordId = rec.id;
       _photoPath = rec.photoPath;
       _imgW = rec.width;
       _imgH = rec.height;
@@ -95,13 +104,36 @@ class _ScanScreenState extends State<ScanScreen> {
 
   @override
   void dispose() {
-    _ocr.dispose();
-    // Foto löschen, wenn es nicht im Verlauf gelandet ist.
-    final path = _prepared?.path;
-    if (path != null && _recordId == null) {
-      File(path).delete().catchError((_) => File(path));
-    }
+    _cleanUp(_prepared, _lines);
     super.dispose();
+  }
+
+  /// Aufräumen, sobald laufende Arbeiten fertig sind: Hilfsbilder löschen und
+  /// das Foto, falls es nicht im Verlauf gelandet ist.
+  Future<void> _cleanUp(PreparedImage? prepared, Future<OcrResult>? lines) async {
+    try {
+      await lines;
+    } on Object {
+      // Ergebnis wird nicht mehr gebraucht.
+    }
+    await _ocr.dispose();
+    if (prepared == null) return;
+    await prepared.deleteTemporary();
+    if (!await _history.hasRecord) {
+      final photo = File(prepared.path);
+      if (await photo.exists()) await photo.delete();
+    }
+  }
+
+  Future<OcrResult> _readLines(PreparedImage prepared) {
+    final l10n = context.l10n;
+    final running = _lines ??= _ocr.readLines(prepared, onStep: (step) {
+      if (!mounted || _results.isNotEmpty || _services.settings.aiActive) return;
+      setState(() => _progress = l10n.ocrPass(step == 'ocr' ? 1 : 2));
+    });
+    // Fehler werden dort behandelt, wo auf das Ergebnis gewartet wird.
+    running.ignore();
+    return running;
   }
 
   Future<void> _run() async {
@@ -113,103 +145,22 @@ class _ScanScreenState extends State<ScanScreen> {
     });
     try {
       final prepared = _prepared ?? await _ocr.prepare(widget.imageBytes!);
-      if (!mounted) return;
+      if (!mounted) {
+        await prepared.deleteTemporary();
+        await File(prepared.path).delete();
+        return;
+      }
       setState(() {
         _prepared = prepared;
         _photoPath = prepared.path;
         _imgW = prepared.width;
         _imgH = prepared.height;
       });
-      final settings = _services.settings;
-      final cfg = settings.recognitionConfig;
-      void onStep(String step) {
-        if (!mounted || _results.isNotEmpty) return;
-        setState(() => _progress = switch (step) {
-              'ocr' => l10n.ocrPass(1),
-              'ocr2' => l10n.ocrPass(2),
-              _ => l10n.ocrPass(3),
-            });
-      }
-
-      final ocrFuture = _ocr.recognizePrepared(prepared, onStep: onStep);
-
-      // KI-Erkennung (falls eingeschaltet): schnell, liefert die Titel.
-      if (settings.aiActive && _services.metadata.isConfigured) {
-        setState(() => _progress = l10n.aiRecognizing);
-        List<AiSpine> ai = const [];
-        try {
-          ai = await settings.aiRecognizer().recognize(prepared.aiJpeg,
-              width: prepared.width.toDouble(), height: prepared.height.toDouble());
-        } on Exception catch (e) {
-          if (mounted) setState(() => _aiError = '$e');
-        }
-        if (ai.isNotEmpty) {
-          final results = await _matchAi(ai, cfg);
-          if (!mounted) return;
-          setState(() {
-            _results = results;
-            _usedAi = true;
-            _progress = l10n.refiningFrames;
-          });
-          // Rahmen auf die genaueren ML-Kit-Rahmen einrasten.
-          try {
-            final ocr = await ocrFuture;
-            final spines = groupSpines(ocr.lines,
-                imageWidth: ocr.width, imageHeight: ocr.height, cfg: cfg);
-            final snap = snapToOcrSpines(ai, spines);
-            for (var i = 0; i < snap.length && i < results.length; i++) {
-              if (snap[i] >= 0) {
-                results[i].box = spines[snap[i]].box;
-                results[i].polygon = spines[snap[i]].polygon;
-              }
-            }
-          } on Exception {
-            // ungefähre KI-Rahmen behalten
-          }
-          if (mounted) setState(() => _progress = null);
-          await _saveHistory();
-          return;
-        }
-      }
-
-      // Ohne KI (oder KI fehlgeschlagen): ML Kit.
-      final ocr = await ocrFuture;
-      final spines = groupSpines(ocr.lines,
-          imageWidth: ocr.width, imageHeight: ocr.height, cfg: cfg);
-      if (!_services.metadata.isConfigured) {
-        setState(() {
-          _results = spines
-              .map((s) => SpineResult(
-                    box: s.box,
-                    polygon: s.polygon,
-                    rawText: s.rawText,
-                    cleanedText: s.cleanedText,
-                    format: s.format,
-                    status: s.cutOff ? MatchStatus.grey : MatchStatus.red,
-                    candidates: const [],
-                  ))
-              .toList();
-          _progress = null;
-        });
-        await _saveHistory();
-        return;
-      }
-      final matcher = SpineMatcher(_services.metadata, cfg: cfg);
-      final results = await matcher.matchAll(
-        spines,
-        language: settings.metadataLanguage,
-        onProgress: (d, t) {
-          if (mounted) setState(() => _progress = l10n.searchingTitles(d, t));
-        },
-      );
-      if (mounted) {
-        setState(() {
-          _results = results;
-          _progress = null;
-        });
-      }
-      await _saveHistory();
+      _readLines(prepared);
+      if (await _tryAi(prepared) || !mounted) return;
+      await _runOnDevice(prepared);
     } on Exception catch (e) {
+      _lines = null; // beim nächsten Versuch neu lesen
       if (mounted) {
         setState(() {
           _error = '$e';
@@ -219,14 +170,106 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  /// Nach einem KI-Fehler: nur die Erkennung wiederholen (Foto bleibt).
-  Future<void> _retryAi() async {
-    if (_prepared == null) return;
+  /// KI-Erkennung. Gibt false zurück, wenn sie aus ist oder nichts geliefert
+  /// hat; vorhandene Ergebnisse bleiben dann unverändert.
+  Future<bool> _tryAi(PreparedImage prepared) async {
+    final settings = _services.settings;
+    if (!settings.aiActive || !_services.metadata.isConfigured) return false;
+    final l10n = context.l10n;
+    final cfg = settings.recognitionConfig;
+    setState(() => _progress = l10n.aiRecognizing);
+    final List<AiSpine> ai;
+    try {
+      ai = await (widget.ai ?? settings.aiRecognizer()).recognize(prepared.aiJpeg,
+          width: prepared.width.toDouble(), height: prepared.height.toDouble());
+    } on Exception catch (e) {
+      if (mounted) setState(() => _aiError = '$e');
+      return false;
+    }
+    if (ai.isEmpty || !mounted) return false;
+    final results = await _matchAi(ai, cfg);
+    if (!mounted) return true;
     setState(() {
-      _results = [];
-      _usedAi = false;
+      _results = carryOver(_results, results);
+      _usedAi = true;
+      _progress = l10n.refiningFrames;
     });
-    await _run();
+    await _saveHistory(); // schon jetzt, damit beim Verlassen nichts fehlt
+    // Rahmen auf die genaueren ML-Kit-Rahmen einrasten.
+    try {
+      final ocr = await _readLines(prepared);
+      final spines = groupSpines(ocr.lines,
+          imageWidth: ocr.width, imageHeight: ocr.height, cfg: cfg);
+      final snap = snapToOcrSpines(ai, spines);
+      for (var i = 0; i < snap.length && i < results.length; i++) {
+        if (snap[i] >= 0) {
+          results[i].box = spines[snap[i]].box;
+          results[i].polygon = spines[snap[i]].polygon;
+        }
+      }
+    } on Exception {
+      _lines = null; // ungefähre KI-Rahmen behalten
+    }
+    if (mounted) setState(() => _progress = null);
+    await _saveHistory();
+    return true;
+  }
+
+  /// Erkennung auf dem Gerät (ohne KI oder nach einem KI-Fehler).
+  Future<void> _runOnDevice(PreparedImage prepared) async {
+    final l10n = context.l10n;
+    final settings = _services.settings;
+    final cfg = settings.recognitionConfig;
+    setState(() => _progress = l10n.ocrPass(2));
+    final lines = await _readLines(prepared);
+    if (!mounted) return;
+    setState(() => _progress = l10n.ocrPass(3));
+    final ocr = await _ocr.recheck(lines);
+    if (!mounted) return;
+    final spines = groupSpines(ocr.lines,
+        imageWidth: ocr.width, imageHeight: ocr.height, cfg: cfg);
+    final List<SpineResult> results;
+    if (_services.metadata.isConfigured) {
+      results = await SpineMatcher(_services.metadata, cfg: cfg).matchAll(
+        spines,
+        language: settings.metadataLanguage,
+        onProgress: (d, t) {
+          if (mounted) setState(() => _progress = l10n.searchingTitles(d, t));
+        },
+      );
+    } else {
+      results = [
+        for (final s in spines)
+          SpineResult(
+            box: s.box,
+            polygon: s.polygon,
+            rawText: s.rawText,
+            cleanedText: s.cleanedText,
+            format: s.format,
+            status: s.cutOff ? MatchStatus.grey : MatchStatus.red,
+            candidates: const [],
+          ),
+      ];
+    }
+    if (!mounted) return;
+    setState(() {
+      _results = carryOver(_results, results);
+      _progress = null;
+    });
+    await _saveHistory();
+  }
+
+  /// Nur die KI wiederholen; das Geräte-Ergebnis bleibt, falls sie wieder
+  /// nicht antwortet.
+  Future<void> _retryAi() async {
+    final prepared = _prepared;
+    if (prepared == null) return;
+    setState(() => _aiError = null);
+    try {
+      await _tryAi(prepared);
+    } finally {
+      if (mounted) setState(() => _progress = null);
+    }
   }
 
   /// Sucht die KI-Titel bei TMDB.
@@ -243,28 +286,17 @@ class _ScanScreenState extends State<ScanScreen> {
           cutOff: a.cutOff,
         ),
     ];
-    final matcher = SpineMatcher(_services.metadata, cfg: cfg);
-    final results = await matcher.matchAll(
+    final results = await SpineMatcher(_services.metadata, cfg: cfg).matchAll(
       spines,
       language: _services.settings.metadataLanguage,
       onProgress: (d, t) {
         if (mounted) setState(() => _progress = l10n.searchingTitles(d, t));
       },
     );
-    return [
-      for (final r in results)
-        SpineResult(
-          box: r.box,
-          polygon: r.polygon,
-          rawText: r.rawText,
-          cleanedText: r.cleanedText,
-          format: r.format,
-          status: r.status,
-          candidates: r.candidates,
-          error: r.error,
-          fromAi: true,
-        ),
-    ];
+    for (final r in results) {
+      r.fromAi = true;
+    }
+    return results;
   }
 
   Future<AddOutcome?> _accept(SpineResult r, SearchHit hit, Set<DiscFormat> formats) async {
@@ -276,11 +308,10 @@ class _ScanScreenState extends State<ScanScreen> {
         formats: formats,
         scanPhotoPath: _photoPath,
       );
-      setState(() {
-        r.chosen = hit;
-        r.accepted = true;
-        r.status = MatchStatus.green;
-      });
+      r.chosen = hit;
+      r.accepted = true;
+      r.status = MatchStatus.green;
+      if (mounted) setState(() {}); // läuft auch nach dem Verlassen weiter
       await _saveHistory();
       return outcome;
     } on Exception catch (e) {
@@ -292,6 +323,8 @@ class _ScanScreenState extends State<ScanScreen> {
   Set<DiscFormat> _defaultFormats(SpineResult r) => {r.format ?? DiscFormat.bluray};
 
   Future<void> _acceptAllGreen() async {
+    if (_accepting) return;
+    setState(() => _accepting = true);
     var created = 0, merged = 0, unchanged = 0;
     final greens = _results
         .where((r) => r.status == MatchStatus.green && !r.accepted && r.best != null)
@@ -309,7 +342,9 @@ class _ScanScreenState extends State<ScanScreen> {
           break;
       }
     }
-    if (mounted) showSnack(context, context.l10n.addedCount(created, merged, unchanged));
+    if (!mounted) return;
+    setState(() => _accepting = false);
+    showSnack(context, context.l10n.addedCount(created, merged, unchanged));
   }
 
   Future<void> _openSpine(SpineResult r) async {
@@ -461,7 +496,7 @@ class _ScanScreenState extends State<ScanScreen> {
                       child: FilledButton.icon(
                         icon: const Icon(Icons.done_all),
                         label: Text(l10n.acceptAllGreen(greenOpen)),
-                        onPressed: greenOpen == 0 ? null : _acceptAllGreen,
+                        onPressed: greenOpen == 0 || _accepting ? null : _acceptAllGreen,
                       ),
                     ),
                   ],
@@ -612,6 +647,10 @@ class _SpineSheetState extends State<_SpineSheet> {
           if (r.status == MatchStatus.grey) ...[
             const SizedBox(height: 8),
             Text(l10n.cutOffHint, style: TextStyle(color: theme.colorScheme.error)),
+          ],
+          if (r.duplicate && !r.accepted) ...[
+            const SizedBox(height: 8),
+            Text(l10n.duplicateHint, style: TextStyle(color: theme.colorScheme.error)),
           ],
           if (!r.manual) ...[
             const SizedBox(height: 12),

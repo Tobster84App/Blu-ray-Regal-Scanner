@@ -614,4 +614,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String restoreDone(int created, int updated) {
     return '$created neu, $updated ergänzt';
   }
+
+  @override
+  String imprintOwner(String name) {
+    return 'Inhaber: $name';
+  }
+
+  @override
+  String get duplicateHint =>
+      'Dieser Titel wurde auf dem Foto mehrfach erkannt. Bitte prüfen, ob es ein anderer Teil ist.';
+
+  @override
+  String get backupNotValid => 'Die Datei ist kein DiscScanner-Backup.';
+
+  @override
+  String get backupNewer =>
+      'Dieses Backup stammt aus einer neueren App-Version. Bitte die App aktualisieren.';
+
+  @override
+  String get backupUnreadable =>
+      'Das Backup enthält keine lesbaren Titel. Deine Sammlung bleibt unverändert.';
+
+  @override
+  String backupSkipped(int n) {
+    return 'Achtung: $n Einträge im Backup sind nicht lesbar und fehlen.';
+  }
 }

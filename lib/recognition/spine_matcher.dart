@@ -29,7 +29,11 @@ class SpineResult {
   List<Pt> polygon;
 
   /// Titel stammt aus der KI-Erkennung.
-  final bool fromAi;
+  bool fromAi;
+
+  /// Derselbe Titel wurde auf dem Foto mehrfach erkannt – oft ein falsch
+  /// gelesener anderer Teil („John Wick: Kapitel 2“ als „John Wick“).
+  bool duplicate = false;
   final String rawText;
   final String cleanedText;
   DiscFormat? format;
@@ -50,6 +54,38 @@ class SpineResult {
 
   SearchHit? get best =>
       chosen ?? (candidates.isEmpty ? null : candidates.first.hit);
+}
+
+/// Stuft sichere Treffer auf „unsicher“ zurück, wenn derselbe Titel auf dem
+/// Foto mehrfach vorkommt. Sonst würde „Alle grünen übernehmen“ beim ersten
+/// Film still ein weiteres Format eintragen, und der andere Film fehlte.
+void markDuplicates(List<SpineResult> results) {
+  final groups = <String, List<SpineResult>>{};
+  for (final r in results) {
+    final key = r.best?.key;
+    if (key == null || r.manual || r.status == MatchStatus.red) continue;
+    groups.putIfAbsent(key, () => []).add(r);
+  }
+  for (final g in groups.values.where((g) => g.length > 1)) {
+    for (final r in g) {
+      r.duplicate = true;
+      if (r.status == MatchStatus.green && !r.accepted) r.status = MatchStatus.yellow;
+    }
+  }
+}
+
+/// Übernimmt beim Wechsel auf ein neues Ergebnis (z. B. KI nach erneutem
+/// Versuch), was der Nutzer schon getan hat: übernommene Titel und selbst
+/// gezogene Rahmen.
+List<SpineResult> carryOver(List<SpineResult> old, List<SpineResult> fresh) {
+  final accepted = {for (final r in old) if (r.accepted && r.best != null) r.best!.key};
+  for (final r in fresh) {
+    if (!r.duplicate && accepted.contains(r.best?.key)) {
+      r.accepted = true;
+      r.status = MatchStatus.green;
+    }
+  }
+  return [...fresh, ...old.where((r) => r.manual)];
 }
 
 /// Sucht für jede Hülle passende Titel und bewertet sie.
@@ -144,6 +180,8 @@ class SpineMatcher {
     }
 
     await Future.wait(List.generate(parallel, (_) => worker()));
-    return results.cast<SpineResult>();
+    final out = results.cast<SpineResult>();
+    markDuplicates(out);
+    return out;
   }
 }

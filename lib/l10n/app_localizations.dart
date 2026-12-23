@@ -1141,6 +1141,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{created} neu, {updated} ergänzt'**
   String restoreDone(int created, int updated);
+
+  /// No description provided for @imprintOwner.
+  ///
+  /// In de, this message translates to:
+  /// **'Inhaber: {name}'**
+  String imprintOwner(String name);
+
+  /// No description provided for @duplicateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Titel wurde auf dem Foto mehrfach erkannt. Bitte prüfen, ob es ein anderer Teil ist.'**
+  String get duplicateHint;
+
+  /// No description provided for @backupNotValid.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist kein DiscScanner-Backup.'**
+  String get backupNotValid;
+
+  /// No description provided for @backupNewer.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Backup stammt aus einer neueren App-Version. Bitte die App aktualisieren.'**
+  String get backupNewer;
+
+  /// No description provided for @backupUnreadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Backup enthält keine lesbaren Titel. Deine Sammlung bleibt unverändert.'**
+  String get backupUnreadable;
+
+  /// No description provided for @backupSkipped.
+  ///
+  /// In de, this message translates to:
+  /// **'Achtung: {n} Einträge im Backup sind nicht lesbar und fehlen.'**
+  String backupSkipped(int n);
 }
 
 class _AppLocalizationsDelegate

@@ -173,5 +173,11 @@
   "restoreMerge": "Merge",
   "restoreReplace": "Replace",
   "restoreReplaceConfirm": "Really replace the whole collection with the backup? Titles not in the backup will be lost.",
-  "restoreDone": "{created} new, {updated} updated"
+  "restoreDone": "{created} new, {updated} updated",
+  "imprintOwner": "Owner: {name}",
+  "duplicateHint": "This title was recognized more than once on the photo. Please check whether it is a different part.",
+  "backupNotValid": "This file is not a DiscScanner backup.",
+  "backupNewer": "This backup was made with a newer app version. Please update the app.",
+  "backupUnreadable": "The backup contains no readable titles. Your collection is unchanged.",
+  "backupSkipped": "Warning: {n} entries in the backup are unreadable and missing."
 }
