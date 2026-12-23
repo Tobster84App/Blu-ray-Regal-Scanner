@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyCollection.
   ///
   /// In de, this message translates to:
-  /// **'Noch keine Filme. Fotografiere dein Regal, um loszulegen.'**
+  /// **'Noch keine Filme. Fotografiere dein Regal oder füge Titel von Hand hinzu.'**
   String get emptyCollection;
 
   /// No description provided for @noResults.
@@ -1177,6 +1177,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Achtung: {n} Einträge im Backup sind nicht lesbar und fehlen.'**
   String backupSkipped(int n);
+
+  /// No description provided for @addManually.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel von Hand hinzufügen'**
+  String get addManually;
+
+  /// No description provided for @addTitles.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen'**
+  String get addTitles;
 }
 
 class _AppLocalizationsDelegate

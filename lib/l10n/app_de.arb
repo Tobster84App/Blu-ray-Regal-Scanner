@@ -8,7 +8,7 @@
   "about": "Info / Über",
   "search": "Suchen",
   "searchCollection": "In der Sammlung suchen",
-  "emptyCollection": "Noch keine Filme. Fotografiere dein Regal, um loszulegen.",
+  "emptyCollection": "Noch keine Filme. Fotografiere dein Regal oder füge Titel von Hand hinzu.",
   "noResults": "Keine Treffer für diese Filter.",
   "filter": "Filter",
   "sort": "Sortierung",
@@ -401,5 +401,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "addManually": "Titel von Hand hinzufügen",
+  "addTitles": "Hinzufügen"
 }

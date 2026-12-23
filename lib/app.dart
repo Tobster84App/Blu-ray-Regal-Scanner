@@ -18,7 +18,14 @@ class _DiscScannerAppState extends State<DiscScannerApp> {
   @override
   void initState() {
     super.initState();
-    _refreshStale();
+    _start();
+  }
+
+  Future<void> _start() async {
+    await _refreshStale();
+    // Poster der Sammlung für die Offline-Anzeige sichern.
+    final items = await _services.repository.all();
+    await _services.posters?.sync([for (final i in items) ?i.posterUrl]);
   }
 
   /// TMDB erlaubt höchstens 6 Monate Zwischenspeicherung: ältere Einträge

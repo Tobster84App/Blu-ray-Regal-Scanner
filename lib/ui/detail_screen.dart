@@ -115,7 +115,7 @@ class _DetailView extends StatelessWidget {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: Poster(url: item.posterUrl, width: 110, height: 165),
+                      child: Poster(url: item.posterUrl, width: 110, height: 165, keep: true),
                     ),
                     const SizedBox(width: 16),
                     Expanded(

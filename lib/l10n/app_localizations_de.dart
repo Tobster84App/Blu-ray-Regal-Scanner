@@ -35,7 +35,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get emptyCollection =>
-      'Noch keine Filme. Fotografiere dein Regal, um loszulegen.';
+      'Noch keine Filme. Fotografiere dein Regal oder füge Titel von Hand hinzu.';
 
   @override
   String get noResults => 'Keine Treffer für diese Filter.';
@@ -639,4 +639,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String backupSkipped(int n) {
     return 'Achtung: $n Einträge im Backup sind nicht lesbar und fehlen.';
   }
+
+  @override
+  String get addManually => 'Titel von Hand hinzufügen';
+
+  @override
+  String get addTitles => 'Hinzufügen';
 }

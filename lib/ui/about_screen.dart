@@ -30,7 +30,7 @@ class AboutScreen extends StatelessWidget {
                 mode: LaunchMode.externalApplication),
             child: Image.asset('assets/tmdb_logo.png', height: 40,
                 alignment: Alignment.centerLeft,
-                errorBuilder: (_, _, _) => const Text('TMDB')),
+                semanticLabel: 'TMDB'),
           ),
           const SizedBox(height: 8),
           Text(l10n.tmdbAttribution),

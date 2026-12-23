@@ -9,6 +9,7 @@ import '../metadata/metadata_provider.dart';
 import '../recognition/format_detector.dart';
 import '../services/app_services.dart';
 import 'about_screen.dart';
+import 'add_manually.dart';
 import 'common.dart';
 import 'detail_screen.dart';
 import 'history_screen.dart';
@@ -31,7 +32,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
   Future<void> _scan() async {
     final l10n = context.l10n;
-    final source = await showModalBottomSheet<ImageSource>(
+    final choice = await showModalBottomSheet<Object>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -45,10 +46,18 @@ class _CollectionScreenState extends State<CollectionScreen> {
             title: Text(l10n.pickFromGallery),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
+          ListTile(
+            leading: const Icon(Icons.edit_outlined),
+            title: Text(l10n.addManually),
+            onTap: () => Navigator.pop(ctx, 'manual'),
+          ),
         ]),
       ),
     );
-    if (source == null) return;
+    if (!mounted) return;
+    if (choice == 'manual') return addManually(context);
+    if (choice is! ImageSource) return;
+    final source = choice;
     // Ohne maxWidth/imageQuality liefert image_picker die volle Auflösung.
     final file = await ImagePicker().pickImage(source: source, requestFullMetadata: false);
     if (file == null || !mounted) return;
@@ -146,7 +155,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
             floatingActionButton: FloatingActionButton.extended(
               onPressed: _scan,
               icon: const Icon(Icons.document_scanner_outlined),
-              label: Text(l10n.scanShelf),
+              label: Text(l10n.addTitles),
             ),
             body: Column(
               children: [
@@ -214,7 +223,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   aspectRatio: 2 / 3,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Poster(url: i.posterUrl),
+                    child: Poster(url: i.posterUrl, keep: true),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -234,7 +243,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
         itemBuilder: (_, idx) {
           final i = items[idx];
           return ListTile(
-            leading: Poster(url: i.posterUrl, width: 40, height: 60),
+            leading: Poster(url: i.posterUrl, width: 40, height: 60, keep: true),
             title: Text(i.title),
             subtitle: Text([
               if (i.year != null) '${i.year}',

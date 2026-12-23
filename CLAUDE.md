@@ -40,11 +40,15 @@ Jeder Scan wird gespeichert (Tabelle `ScanRecords`, DB-Schema v2 mit Migration):
 ## Robustheit (23.12.2026)
 Scan-Ablauf in `scan_screen.dart` mit Widget-Tests (`test/scan_screen_test.dart`, Erkennung per `ocr`/`ai` ersetzbar): ML-Kit-Ergebnis wird für „Erneut mit KI versuchen“ wiederverwendet; Hilfsbilder erst in `_cleanUp` nach dem Verlassen löschen; Verlauf über `ScanHistoryWriter` (genau ein Eintrag); „Alle grünen“ läuft nach dem Verlassen weiter. Gleicher Titel mehrfach auf einem Foto → gelb mit Hinweis (`markDuplicates`). Android-Autosicherung aus (`allowBackup=false`), Daten nur per Backup. Backup ohne lesbare Titel wird abgelehnt.
 
+## Poster & Hinzufügen von Hand (23.12.2026)
+`lib/data/poster_store.dart`: Poster der Sammlung liegen auf dem Gerät (App-Support/`posters`, nach 180 Tagen neu, Abgleich beim Start lädt fehlende und löscht verwaiste); `Poster(keep: true)` nur für Filme der Sammlung, alles wird in Anzeigegröße dekodiert. Knopf „Hinzufügen“ → Kamera, Galerie oder „Titel von Hand hinzufügen“ (`add_manually.dart`). TMDB-Logo (offiziell, „blue_short“) als PNG auf der Info-Seite.
+
 ## Export & Backup (14.12.2026)
 `lib/data/backup_service.dart` + Einstellungen „Daten sichern“: CSV (Semikolon, UTF-8-BOM, Sprache der App), JSON-Backup (`app: DiscScanner`, `format: 1`, MediaItem.toJson ohne id/scanPhotoPath, keine Fotos), Wiederherstellen per `file_picker` 13.4.0 (bewusst nicht die 1 Tag alte 13.6.3) mit Zusammenführen (Formate/Flags ODER, Bewertung/Standort/Notizen aus Backup, Filmdaten des Geräts bleiben) oder Ersetzen (mit zweiter Rückfrage). Teilen per `share_plus` 13.3.1.
 
 ## Phasen
-1 MVP (fertig, auf Gerät getestet) · 2 Export/Backup (gebaut 14.12.), KI-Modus (Gemini, eigener Schlüssel – vorher Gratis-Tarif-Bedingungen prüfen und berichten), Poster offline, Feinschliff · 3 iOS (Codemagic).
+1 MVP (fertig, auf Gerät getestet) · 2 Export/Backup (gebaut 14.12.), KI-Modus (Gemini, eigener Schlüssel – vorher Gratis-Tarif-Bedingungen prüfen und berichten), Poster offline (gebaut 23.12.), Feinschliff · 3 iOS (Codemagic).
 
 ## Offen
-- TMDB-Logo als Asset fehlt (themoviedb.org hier gesperrt) – `assets/tmdb_logo.png` ergänzen und in pubspec eintragen.
+- APK je Prozessortyp aufteilen (heute ca. 100 MB).
+- KI-Anfrage: Vergleich mit einer Anfrage ohne Rahmen am 23.12. wegen Überlastung/Limit abgebrochen, offen. App-Anfrage: 130 und 129 von 150.

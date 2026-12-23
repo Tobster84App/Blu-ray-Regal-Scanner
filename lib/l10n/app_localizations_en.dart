@@ -35,7 +35,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyCollection =>
-      'No movies yet. Take a photo of your shelf to get started.';
+      'No movies yet. Take a photo of your shelf or add titles manually.';
 
   @override
   String get noResults => 'No matches for these filters.';
@@ -639,4 +639,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String backupSkipped(int n) {
     return 'Warning: $n entries in the backup are unreadable and missing.';
   }
+
+  @override
+  String get addManually => 'Add title manually';
+
+  @override
+  String get addTitles => 'Add';
 }
