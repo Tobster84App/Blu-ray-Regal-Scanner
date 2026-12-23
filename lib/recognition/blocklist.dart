@@ -50,7 +50,8 @@ const miscTerms = <String>[
   '3-disc set', '2-disc set', '4-disc set', '3 disc set', '2 disc set',
   'disc set', 'steelbook', 'mediabook', 'limited edition',
   'limited collectors edition', 'collectors edition', 'special edition',
-  'uncut', 'digibook', 'remastered', 'dolby vision', 'dolby atmos', 'hdr10',
+  'extended version', 'extended edition', 'extended cut', 'directors cut',
+  'theatrical cut', 'uncut', 'digibook', 'remastered', 'dolby vision', 'dolby atmos', 'hdr10',
   'hdr', 'fsk', 'best nr', 'best-nr', 'bestnr', 'art nr', 'art-nr',
   'artikelnummer', 'artikel nr',
 ];
@@ -121,10 +122,27 @@ bool isCodeToken(String t) =>
     _hasDigit.allMatches(t).length >= t.length / 2;
 final _letters = RegExp(r'[a-z]');
 
+/// „Extended Version/Edition/Cut“ mit Lesefehlern („uxtendtd verslon“).
+List<String> _dropEdition(List<String> tokens) {
+  for (var i = 1; i + 1 < tokens.length; i++) {
+    if (tokens[i].length >= 6 && levenshtein(tokens[i], 'extended') <= 2 &&
+        ['version', 'edition', 'cut'].any((w) => levenshtein(tokens[i + 1], w) <= (w == 'cut' ? 0 : 2))) {
+      return [...tokens.take(i), ...tokens.skip(i + 2)];
+    }
+  }
+  return tokens;
+}
+
+/// Gesperrt gedruckte Titel zusammenziehen: „G R A V I T Y“ → „GRAVITY“.
+/// Erst ab vier einzelnen Buchstaben; doppelte Leerzeichen trennen Wörter.
+String joinSpacedLetters(String raw) => raw.replaceAllMapped(
+    RegExp(r'(?<!\S)\p{L}(?: \p{L}){3,}(?!\S)', unicode: true),
+    (m) => m[0]!.replaceAll(' ', ''));
+
 /// Bereinigt eine OCR-Zeile. Gibt `null` zurück, wenn nichts Sinnvolles
 /// übrig bleibt (reine Zahlen, nur Logos, nur Studio …).
 String? cleanLine(String raw) {
-  var s = normalize(raw);
+  var s = normalize(joinSpacedLetters(raw));
   if (s.isEmpty) return null;
   s = s.replaceAll(_formatRe, ' ').replaceAll(_miscRe, ' ');
   s = s.replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -141,8 +159,7 @@ String? cleanLine(String raw) {
   s = s.replaceAll(RegExp(r'(?<![a-z0-9])\d{5,}(?![a-z0-9])'), ' ');
   // Formatlogos mit Lesefehlern und Bestellnummern wortweise entfernen,
   // typische Ziffer-statt-Buchstabe-Fehler korrigieren („1EAGUE“).
-  s = s
-      .split(' ')
+  s = _dropEdition(s.split(' '))
       .where((t) => t.isNotEmpty && !isFormatToken(t) && !isCodeToken(t) && !isGarbledStudioToken(t))
       .map(fixDigitConfusions)
       .join(' ');

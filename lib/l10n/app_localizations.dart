@@ -1189,6 +1189,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Hinzufügen'**
   String get addTitles;
+
+  /// No description provided for @aiOff.
+  ///
+  /// In de, this message translates to:
+  /// **'KI ist ausgeschaltet'**
+  String get aiOff;
+
+  /// No description provided for @aiKeyMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'KI-Schlüssel fehlt'**
+  String get aiKeyMissing;
+
+  /// No description provided for @aiNothingFound.
+  ///
+  /// In de, this message translates to:
+  /// **'keine Hüllen erkannt'**
+  String get aiNothingFound;
 }
 
 class _AppLocalizationsDelegate

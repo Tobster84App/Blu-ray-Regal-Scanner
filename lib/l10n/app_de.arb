@@ -403,5 +403,8 @@
     }
   },
   "addManually": "Titel von Hand hinzufügen",
-  "addTitles": "Hinzufügen"
+  "addTitles": "Hinzufügen",
+  "aiOff": "KI ist ausgeschaltet",
+  "aiKeyMissing": "KI-Schlüssel fehlt",
+  "aiNothingFound": "keine Hüllen erkannt"
 }

@@ -10,6 +10,7 @@ import '../recognition/ai_recognizer.dart';
 import '../recognition/blocklist.dart';
 import '../data/database.dart';
 import '../data/scan_history_writer.dart';
+import '../l10n/app_localizations.dart';
 import '../recognition/format_detector.dart';
 import '../recognition/scan_record_codec.dart';
 import '../recognition/text_utils.dart';
@@ -186,7 +187,11 @@ class _ScanScreenState extends State<ScanScreen> {
       if (mounted) setState(() => _aiError = '$e');
       return false;
     }
-    if (ai.isEmpty || !mounted) return false;
+    if (!mounted) return false;
+    if (ai.isEmpty) {
+      setState(() => _aiError = l10n.aiNothingFound);
+      return false;
+    }
     final results = await _matchAi(ai, cfg);
     if (!mounted) return true;
     setState(() {
@@ -201,10 +206,14 @@ class _ScanScreenState extends State<ScanScreen> {
       final spines = groupSpines(ocr.lines,
           imageWidth: ocr.width, imageHeight: ocr.height, cfg: cfg);
       final snap = snapToOcrSpines(ai, spines);
+      final trimmed = trimUnsnapped(ai, spines, snap);
       for (var i = 0; i < snap.length && i < results.length; i++) {
         if (snap[i] >= 0) {
           results[i].box = spines[snap[i]].box;
           results[i].polygon = spines[snap[i]].polygon;
+        } else if (trimmed[i] != null) {
+          results[i].box = trimmed[i]!;
+          results[i].polygon = trimmed[i]!.corners;
         }
       }
     } on Exception {
@@ -402,6 +411,14 @@ class _ScanScreenState extends State<ScanScreen> {
     await _openSpine(r);
   }
 
+  /// Woher das Ergebnis stammt – und warum die KI nicht dabei war.
+  String _modeLabel(AppLocalizations l10n) {
+    if (_usedAi) return l10n.modeAi;
+    final s = _services.settings;
+    if (widget.record != null || s.aiActive) return l10n.modeOnDevice;
+    return '${l10n.modeOnDevice} (${s.aiEnabled ? l10n.aiKeyMissing : l10n.aiOff})';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -477,7 +494,7 @@ class _ScanScreenState extends State<ScanScreen> {
                     ? l10n.drawSpineHint
                     : _results.isEmpty
                         ? l10n.noSpinesFound
-                        : '${_usedAi ? l10n.modeAi : l10n.modeOnDevice} · ${l10n.scanSummary(counts[MatchStatus.green]!, counts[MatchStatus.yellow]!, counts[MatchStatus.red]!, counts[MatchStatus.grey]!)}\n${l10n.zoomHint}',
+                        : '${_modeLabel(l10n)} · ${l10n.scanSummary(counts[MatchStatus.green]!, counts[MatchStatus.yellow]!, counts[MatchStatus.red]!, counts[MatchStatus.grey]!)}\n${l10n.zoomHint}',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),

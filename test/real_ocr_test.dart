@@ -45,6 +45,13 @@ void main() {
     expect(cleanLine('BLURAYDLSC DIE ZWEI TURME'), 'die zwei turme');
     expect(cleanLine('BLUSAYDISE'), isNull);
     expect(cleanLine('DEADPOOL 2'), 'deadpool 2');
+    // Foto vom 23.12.2026
+    expect(cleanLine('G R A V I T Y'), 'gravity');
+    expect(cleanLine('G R A V I T Y  I I I I'), 'gravity iiii');
+    expect(cleanLine('WALK THE LINE EXTENDED VERSION'), 'walk the line');
+    expect(cleanLine('WALKTHE LINE uXTENDtD VERS1ON'), 'walkthe line');
+    expect(cleanLine('X MEN'), 'x men');
+    expect(cleanLine('V I P'), 'v i p');
     expect(detectFormat(['4K UTRAHD']), DiscFormat.uhd);
     expect(detectFormat(['Blusay']), DiscFormat.bluray);
   });

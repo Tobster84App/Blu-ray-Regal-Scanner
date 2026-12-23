@@ -181,5 +181,8 @@
   "backupUnreadable": "The backup contains no readable titles. Your collection is unchanged.",
   "backupSkipped": "Warning: {n} entries in the backup are unreadable and missing.",
   "addManually": "Add title manually",
-  "addTitles": "Add"
+  "addTitles": "Add",
+  "aiOff": "AI is turned off",
+  "aiKeyMissing": "AI key missing",
+  "aiNothingFound": "no spines recognized"
 }

@@ -215,7 +215,11 @@ MatchStatus classify(
   }
   if (best >= cfg.greenThreshold && best - second >= cfg.minMargin) {
     final pop = top.hit.popularity;
-    final known = pop == null || pop >= minPopularityForGreen;
+    // Ein langer, exakt gelesener Titel ohne Konkurrenz ist kein Zufall, auch
+    // wenn er bei TMDB gerade wenig gefragt ist („X-Men: Erste Entscheidung“).
+    final exact = spineText != null && second == 0 && tokenize(spineText).length >= 3 &&
+        spineText.length >= 14 && compact(spineText) == compact(top.hit.title);
+    final known = pop == null || pop >= minPopularityForGreen || exact;
     var coverage = 1.0;
     if (spineText != null) {
       coverage = 0;

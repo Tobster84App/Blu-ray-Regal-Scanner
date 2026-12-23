@@ -645,4 +645,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get addTitles => 'Hinzufügen';
+
+  @override
+  String get aiOff => 'KI ist ausgeschaltet';
+
+  @override
+  String get aiKeyMissing => 'KI-Schlüssel fehlt';
+
+  @override
+  String get aiNothingFound => 'keine Hüllen erkannt';
 }

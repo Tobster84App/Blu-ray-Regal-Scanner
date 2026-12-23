@@ -57,12 +57,13 @@ class FakeOcr extends OcrService {
 
 class FakeAi extends AiRecognizer {
   FakeAi() : super(baseUrl: '', model: '', apiKey: '');
-  bool fail = false;
+  bool fail = false, empty = false;
 
   @override
   Future<List<AiSpine>> recognize(Uint8List jpeg,
       {required double width, required double height, Duration Function(int attempt)? delay}) async {
     if (fail) throw AiException('KI 503: überlastet', statusCode: 503);
+    if (empty) return const [];
     return const [
       AiSpine(title: 'Joker', box: Box(190, 50, 240, 750)),
       AiSpine(title: 'Dune', box: Box(300, 50, 350, 750)),
@@ -155,6 +156,25 @@ void main() {
       expect(shows('fehlgeschlagen'), isFalse);
       expect(ocr.reads, 1, reason: 'Geräte-Durchläufe werden wiederverwendet');
       await until(t, () async => (await history()).single.usedAi);
+      await end(t);
+    });
+  });
+
+  testWidgets('App sagt, warum die KI nicht dabei war', (t) async {
+    await t.runAsync(() async {
+      await start(t);
+      ai.empty = true;
+      await t.pumpWidget(scan());
+      await until(t, () => shows('keine Hüllen erkannt') && shows('Erkennung auf dem Gerät · 1 sicher'));
+      final s = AppServices.instance.settings;
+      await s.setAiConfig(baseUrl: '', model: '', key: '');
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(scan());
+      await until(t, () => shows('(KI-Schlüssel fehlt) · 1 sicher'));
+      await s.setAiEnabled(false);
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(scan());
+      await until(t, () => shows('(KI ist ausgeschaltet) · 1 sicher'));
       await end(t);
     });
   });

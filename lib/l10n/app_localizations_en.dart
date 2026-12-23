@@ -645,4 +645,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addTitles => 'Add';
+
+  @override
+  String get aiOff => 'AI is turned off';
+
+  @override
+  String get aiKeyMissing => 'AI key missing';
+
+  @override
+  String get aiNothingFound => 'no spines recognized';
 }

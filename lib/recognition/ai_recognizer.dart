@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import 'format_detector.dart';
+import 'matcher.dart';
 import 'models.dart';
 
 /// Eine von der KI erkannte Hülle.
@@ -248,35 +249,93 @@ List<Map<String, Object?>> _lenientParse(String text) {
   return out;
 }
 
-/// Ordnet KI-Hüllen den (genaueren) ML-Kit-Rahmen zu: gleiche Reihenfolge von
-/// links nach rechts, größte waagerechte Überlappung; der ML-Kit-Rahmen muss
-/// mindestens 40 % so hoch sein wie der KI-Rahmen. Gibt für jede KI-Hülle
+/// Wie gut passt der gelesene Hüllentext zum KI-Titel (0..1)? Auch andersherum
+/// geprüft, weil ML Kit oft nur einen Teil liest („Die zwei Türme“).
+double textFit(String title, Spine spine) {
+  var best = 0.0;
+  for (final t in [spine.cleanedText, ...spine.altTexts]) {
+    final forward = scoreTitle(title, t);
+    final backward = t.length >= 8 ? 0.9 * scoreTitle(t, title) : 0.0;
+    final v = forward > backward ? forward : backward;
+    if (v > best) best = v;
+  }
+  return best;
+}
+
+/// Ordnet KI-Hüllen den (genaueren) ML-Kit-Rahmen zu. Gibt für jede KI-Hülle
 /// den passenden ML-Kit-Index zurück (oder -1).
+///
+/// Es zählen Lage UND Text: Die KI-Rahmen sind oft um eine halbe Hülle
+/// versetzt; nur nach Lage landete z. B. „Walk the Line“ auf dem Rahmen der
+/// Hülle daneben. Die Reihenfolge von links nach rechts bleibt erhalten.
 List<int> snapToOcrSpines(List<AiSpine> ai, List<Spine> ocr) {
-  final used = <int>{};
+  double center(Box b) => (b.left + b.right) / 2;
   final result = List<int>.filled(ai.length, -1);
-  for (var i = 0; i < ai.length; i++) {
-    final b = ai[i].box;
-    if (b == null) continue;
-    var best = -1;
-    var bestOverlap = 0.0;
-    for (var j = 0; j < ocr.length; j++) {
-      if (used.contains(j)) continue;
-      final o = ocr[j].box;
-      // Nur auf ML-Kit-Rahmen einrasten, die einen großen Teil der Hülle
-      // abdecken – nicht auf kleine Logo-Stücke („Ultra HD“ oben).
-      if (o.height < b.height * 0.4) continue;
-      final overlap = (b.right < o.right ? b.right : o.right) - (b.left > o.left ? b.left : o.left);
-      final rel = overlap / (o.width < b.width ? o.width : b.width);
-      if (rel > bestOverlap) {
-        bestOverlap = rel;
-        best = j;
-      }
+  final a = [for (var i = 0; i < ai.length; i++) if (ai[i].box != null) i]
+    ..sort((x, y) => center(ai[x].box!).compareTo(center(ai[y].box!)));
+  final o = [for (var j = 0; j < ocr.length; j++) j]
+    ..sort((x, y) => center(ocr[x].box).compareTo(center(ocr[y].box)));
+
+  final fit = [for (final s in ai) [for (final spine in ocr) textFit(s.title, spine)]];
+  // Text passt gut – oder mäßig, aber viel besser als jeder andere Titel.
+  bool matches(int i, int j) {
+    if (fit[i][j] >= 0.6) return true;
+    if (fit[i][j] < 0.45) return false;
+    return [for (var k = 0; k < ai.length; k++) if (k != i) fit[k][j]].every((v) => fit[i][j] - v >= 0.2);
+  }
+
+  double gain(int i, int j) {
+    final b = ai[i].box!, r = ocr[j].box;
+    final overlap = (b.right < r.right ? b.right : r.right) - (b.left > r.left ? b.left : r.left);
+    final rel = overlap / (r.width < b.width ? r.width : b.width);
+    // Text passt: auch leicht versetzte Rahmen (bis eine Hüllenbreite).
+    if (matches(i, j) && rel >= -1) return 2 + fit[i][j] + rel.clamp(0, 1);
+    // Sonst nur nach Lage – nicht auf kleine Logo-Stücke („Ultra HD“ oben)
+    // und nicht, wenn dort lesbar etwas anderes steht.
+    if (r.height < b.height * 0.4 || rel < 0.5) return 0;
+    final otherTitle = [for (var k = 0; k < ai.length; k++) k].any((k) => k != i && matches(k, j));
+    return otherTitle ? 0 : rel;
+  }
+
+  // Beste Zuordnung bei gleicher Reihenfolge (dynamische Programmierung).
+  final g = [for (final i in a) [for (final j in o) gain(i, j)]];
+  final best = List.generate(a.length + 1, (_) => List<double>.filled(o.length + 1, 0));
+  for (var i = a.length - 1; i >= 0; i--) {
+    for (var j = o.length - 1; j >= 0; j--) {
+      var v = best[i + 1][j] > best[i][j + 1] ? best[i + 1][j] : best[i][j + 1];
+      if (g[i][j] > 0 && g[i][j] + best[i + 1][j + 1] > v) v = g[i][j] + best[i + 1][j + 1];
+      best[i][j] = v;
     }
-    if (best >= 0 && bestOverlap >= 0.5) {
-      used.add(best);
-      result[i] = best;
+  }
+  for (var i = 0, j = 0; i < a.length && j < o.length;) {
+    if (best[i][j] == best[i + 1][j]) {
+      i++;
+    } else if (best[i][j] == best[i][j + 1]) {
+      j++;
+    } else {
+      result[a[i++]] = o[j++];
     }
   }
   return result;
+}
+
+/// Kürzt KI-Rahmen ohne ML-Kit-Gegenstück dort, wo sie über die genau
+/// bekannten Nachbarhüllen reichen. Gibt für jede KI-Hülle den Rahmen zurück
+/// (null = eingerastet oder ohne Rahmen).
+List<Box?> trimUnsnapped(List<AiSpine> ai, List<Spine> ocr, List<int> snap) {
+  final out = List<Box?>.filled(ai.length, null);
+  for (var i = 0; i < ai.length; i++) {
+    final b = ai[i].box;
+    if (b == null || snap[i] >= 0) continue;
+    final mid = (b.left + b.right) / 2;
+    var left = b.left, right = b.right;
+    for (final j in snap.where((j) => j >= 0)) {
+      final o = ocr[j].box, c = (o.left + o.right) / 2;
+      if (c < mid && o.right > left) left = o.right;
+      if (c >= mid && o.left < right) right = o.left;
+    }
+    // Bliebe zu wenig übrig (schräge Hüllen), ist der KI-Rahmen besser.
+    out[i] = right - left >= b.width * 0.3 ? Box(left, b.top, right, b.bottom) : b;
+  }
+  return out;
 }

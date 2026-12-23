@@ -138,7 +138,12 @@ class SpineMatcher {
     var ranked = rankHits(hits, spine.cleanedText, rawText: spine.rawText, altTexts: spine.altTexts);
     if (ranked.isEmpty || ranked.first.score < cfg.yellowThreshold) {
       // Nichts Brauchbares: Ersatz-Suchen gegen Lesefehler.
-      for (final q in buildFallbackQueries([spine.cleanedText, ...spine.altTexts])) {
+      // Zerrissene Wörter („gra vity“) zusammengezogen zuerst.
+      final joined = {
+        for (final l in [...spine.cleanedLines, for (final l in spine.lines) for (final a in l.alternatives) ?cleanLine(a)])
+          if (l.contains(' ') && l.replaceAll(' ', '').length <= 12) l.replaceAll(' ', ''),
+      };
+      for (final q in {...joined.take(3), ...buildFallbackQueries([spine.cleanedText, ...spine.altTexts])}) {
         if (queries.contains(q)) continue;
         try {
           hits.addAll(await provider.search(q, language: language));
