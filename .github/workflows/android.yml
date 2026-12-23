@@ -9,6 +9,12 @@ on:
 env:
   FLUTTER_VERSION: "3.50.1"
 
+# Neuer Push bricht den älteren Lauf ab. Sonst kann ein älterer Build später
+# fertig werden und sich als „neueste“ Version eintragen (23.12.2026, Build 32/33).
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Analyse und Tests
