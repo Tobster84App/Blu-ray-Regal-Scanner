@@ -48,7 +48,7 @@ void main() {
   testWidgets('Von Hand hinzufügen, Poster vom Gerät in Raster und Liste', (t) async {
     await t.runAsync(() async {
       final dir = Directory.systemTemp.createTempSync('coll');
-      SharedPreferences.setMockInitialValues({'language': 'de'});
+      SharedPreferences.setMockInitialValues({'language': 'de', 'setupDone': true});
       FlutterSecureStorage.setMockInitialValues({});
       final db = AppDatabase(NativeDatabase.memory());
       var downloads = 0;

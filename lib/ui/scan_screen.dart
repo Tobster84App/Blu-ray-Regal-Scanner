@@ -23,6 +23,7 @@ import '../services/app_services.dart';
 import 'common.dart';
 import 'manual_search_sheet.dart';
 import 'settings_screen.dart';
+import 'setup_screen.dart';
 
 /// Zeigt das Foto mit farbigen Rahmen um die erkannten Hüllen.
 class ScanScreen extends StatefulWidget {
@@ -445,8 +446,8 @@ class _ScanScreenState extends State<ScanScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const SettingsScreen())),
-                  child: Text(l10n.openSettings),
+                      MaterialPageRoute(builder: (_) => const SetupScreen())),
+                  child: Text(l10n.setupOpen),
                 ),
               ],
             ),

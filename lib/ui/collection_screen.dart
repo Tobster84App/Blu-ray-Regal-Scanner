@@ -17,6 +17,7 @@ import 'imprint_screen.dart';
 import 'privacy_screen.dart';
 import 'scan_screen.dart';
 import 'settings_screen.dart';
+import 'setup_screen.dart';
 
 class CollectionScreen extends StatefulWidget {
   const CollectionScreen({super.key});
@@ -29,6 +30,15 @@ class _CollectionScreenState extends State<CollectionScreen> {
   final _services = AppServices.instance;
   CollectionFilter _filter = const CollectionFilter();
   bool _searching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_services.settings.needsSetup) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.push(context, MaterialPageRoute(builder: (_) => const SetupScreen()));
+    });
+  }
 
   Future<void> _scan() async {
     final l10n = context.l10n;

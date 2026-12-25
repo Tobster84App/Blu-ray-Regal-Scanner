@@ -43,6 +43,9 @@ class AiRecognizer {
   static const defaultModel = 'gemini-3.5-flash-lite';
   static const keyUrl = 'https://aistudio.google.com/apikey';
 
+  static bool isGemini(String baseUrl) =>
+      Uri.tryParse(baseUrl.trim())?.host == Uri.parse(defaultBaseUrl).host;
+
   /// Ersatzmodell, wenn das eingestellte Modell überlastet ist (nur beim
   /// Standard-Anbieter Gemini; laut Preisliste 12/2026 im Gratis-Tarif).
   static const fallbackModel = 'gemini-3.6-flash';

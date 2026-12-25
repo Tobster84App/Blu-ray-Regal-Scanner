@@ -43,6 +43,9 @@ Scan-Ablauf in `scan_screen.dart` mit Widget-Tests (`test/scan_screen_test.dart`
 ## Poster & Hinzufügen von Hand (23.12.2026)
 `lib/data/poster_store.dart`: Poster der Sammlung liegen auf dem Gerät (App-Support/`posters`, nach 180 Tagen neu, Abgleich beim Start lädt fehlende und löscht verwaiste); `Poster(keep: true)` nur für Filme der Sammlung, alles wird in Anzeigegröße dekodiert. Knopf „Hinzufügen“ → Kamera, Galerie oder „Titel von Hand hinzufügen“ (`add_manually.dart`). TMDB-Logo (offiziell, „blue_short“) als PNG auf der Info-Seite.
 
+## Einrichtung (25.12.2026)
+`lib/ui/setup_screen.dart`: zwei Schritte (TMDB, dann KI) mit Anleitung, Links und Schlüsselprüfung. Kommt beim ersten Start, wenn ein Schlüssel fehlt (`needsSetup`), sonst über Einstellungen. Gespeichert wird erst nach erfolgreicher Prüfung. KI: Gemini (gemessen) oder anderer OpenAI-kompatibler Anbieter (ungetestet); die Einwilligung nennt den Empfänger (`askAiConsent`).
+
 ## Export & Backup (14.12.2026)
 `lib/data/backup_service.dart` + Einstellungen „Daten sichern“: CSV (Semikolon, UTF-8-BOM, Sprache der App), JSON-Backup (`app: DiscScanner`, `format: 1`, MediaItem.toJson ohne id/scanPhotoPath, keine Fotos), Wiederherstellen per `file_picker` 13.4.0 (bewusst nicht die 1 Tag alte 13.6.3) mit Zusammenführen (Formate/Flags ODER, Bewertung/Standort/Notizen aus Backup, Filmdaten des Geräts bleiben) oder Ersetzen (mit zweiter Rückfrage). Teilen per `share_plus` 13.3.1.
 

@@ -1207,6 +1207,204 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'keine Hüllen erkannt'**
   String get aiNothingFound;
+
+  /// No description provided for @setupOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Einrichtung mit Anleitung'**
+  String get setupOpen;
+
+  /// No description provided for @setupOpenHint.
+  ///
+  /// In de, this message translates to:
+  /// **'TMDB und KI Schritt für Schritt verbinden'**
+  String get setupOpenHint;
+
+  /// No description provided for @setupStep.
+  ///
+  /// In de, this message translates to:
+  /// **'Schritt {n} von {total}'**
+  String setupStep(int n, int total);
+
+  /// No description provided for @setupTmdbTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Filmdaten verbinden'**
+  String get setupTmdbTitle;
+
+  /// No description provided for @setupTmdbIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel, Poster und Beschreibungen kommen von der Filmdatenbank TMDB. Dafür brauchst du ein kostenloses TMDB-Konto und einen eigenen Schlüssel. Ohne Schlüssel findet die App keine Titel.'**
+  String get setupTmdbIntro;
+
+  /// No description provided for @setupTmdb1.
+  ///
+  /// In de, this message translates to:
+  /// **'Kostenloses Konto bei TMDB anlegen und die E-Mail bestätigen. Hast du schon eins, weiter mit 2.'**
+  String get setupTmdb1;
+
+  /// No description provided for @setupTmdb2.
+  ///
+  /// In de, this message translates to:
+  /// **'„Schlüssel-Seite öffnen“ antippen, anmelden und einen Schlüssel für private Nutzung (Developer, nicht kommerziell) beantragen.'**
+  String get setupTmdb2;
+
+  /// No description provided for @setupTmdb3.
+  ///
+  /// In de, this message translates to:
+  /// **'Formular ausfüllen. Nutzung: persönlich. Name: DiscScanner. Beschreibung: private Filmsammlung verwalten. Wird eine URL verlangt, „URL fürs Formular kopieren“ antippen und einfügen.'**
+  String get setupTmdb3;
+
+  /// No description provided for @setupTmdb4.
+  ///
+  /// In de, this message translates to:
+  /// **'Den API-Schlüssel oder das längere Lesezugriffstoken kopieren (eins von beiden genügt) und unten einfügen. Die Bezeichnungen bei TMDB können leicht abweichen.'**
+  String get setupTmdb4;
+
+  /// No description provided for @setupTmdbSignup.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto anlegen'**
+  String get setupTmdbSignup;
+
+  /// No description provided for @setupTmdbKeyPage.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlüssel-Seite öffnen'**
+  String get setupTmdbKeyPage;
+
+  /// No description provided for @setupCopyUrl.
+  ///
+  /// In de, this message translates to:
+  /// **'URL fürs Formular kopieren'**
+  String get setupCopyUrl;
+
+  /// No description provided for @setupCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopiert.'**
+  String get setupCopied;
+
+  /// No description provided for @paste.
+  ///
+  /// In de, this message translates to:
+  /// **'Einfügen'**
+  String get paste;
+
+  /// No description provided for @setupCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'Prüfen und weiter'**
+  String get setupCheck;
+
+  /// No description provided for @setupLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später einrichten'**
+  String get setupLater;
+
+  /// No description provided for @setupNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter ohne Änderung'**
+  String get setupNext;
+
+  /// No description provided for @setupAiTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'KI-Erkennung verbinden'**
+  String get setupAiTitle;
+
+  /// No description provided for @setupAiIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Freiwillig, aber empfohlen: Mit KI erkennt die App deutlich mehr Titel. Du brauchst einen eigenen Schlüssel bei einem KI-Anbieter.'**
+  String get setupAiIntro;
+
+  /// No description provided for @setupGemini.
+  ///
+  /// In de, this message translates to:
+  /// **'Google Gemini (empfohlen)'**
+  String get setupGemini;
+
+  /// No description provided for @setupGeminiHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit dieser App getestet, kostenloser Einstieg mit Google-Konto'**
+  String get setupGeminiHint;
+
+  /// No description provided for @setupOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Anderer Anbieter'**
+  String get setupOther;
+
+  /// No description provided for @setupOtherHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit OpenAI-kompatibler Schnittstelle und einem Modell, das Bilder lesen kann. Nicht getestet, Kosten je nach Anbieter.'**
+  String get setupOtherHint;
+
+  /// No description provided for @setupGemini1.
+  ///
+  /// In de, this message translates to:
+  /// **'„Schlüssel bei Google anlegen“ antippen und mit deinem Google-Konto anmelden.'**
+  String get setupGemini1;
+
+  /// No description provided for @setupGemini2.
+  ///
+  /// In de, this message translates to:
+  /// **'Dort einen API-Schlüssel erstellen und kopieren.'**
+  String get setupGemini2;
+
+  /// No description provided for @setupGemini3.
+  ///
+  /// In de, this message translates to:
+  /// **'Hierher zurückkehren und den Schlüssel unten einfügen.'**
+  String get setupGemini3;
+
+  /// No description provided for @setupCheckAi.
+  ///
+  /// In de, this message translates to:
+  /// **'Prüfen und KI einschalten'**
+  String get setupCheckAi;
+
+  /// No description provided for @setupWithoutAi.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Änderung fertigstellen'**
+  String get setupWithoutAi;
+
+  /// No description provided for @setupKeyRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Schlüssel wurde abgelehnt. Bitte vollständig kopieren und erneut einfügen.'**
+  String get setupKeyRejected;
+
+  /// No description provided for @setupNoConnection.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung. Bitte Internet prüfen und erneut versuchen.'**
+  String get setupNoConnection;
+
+  /// No description provided for @setupOtherMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte die Adresse (beginnt mit https://) und das Modell des Anbieters eintragen.'**
+  String get setupOtherMissing;
+
+  /// No description provided for @aiConsentTitleOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos an {host} senden?'**
+  String aiConsentTitleOther(String host);
+
+  /// No description provided for @aiConsentTextOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Bei eingeschalteter KI-Erkennung wird jedes Regalfoto (verkleinert) an {host} gesendet, um die Titel zu lesen. Ob der Anbieter Fotos speichert, zum Training verwendet oder Geld verlangt, steht in seinen Bedingungen. Bitte dort prüfen.'**
+  String aiConsentTextOther(String host);
 }
 
 class _AppLocalizationsDelegate

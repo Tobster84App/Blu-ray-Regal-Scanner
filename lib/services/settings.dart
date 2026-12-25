@@ -32,6 +32,7 @@ class Settings extends ChangeNotifier {
   static const _kTmdbKey = 'tmdbApiKey';
   static const _kAiEnabled = 'aiEnabled';
   static const _kSaveCamera = 'saveCameraPhotos';
+  static const _kSetupDone = 'setupDone';
   static const _kAiBaseUrl = 'aiBaseUrl';
   static const _kAiModel = 'aiModel';
   static const _kAiKey = 'aiApiKey';
@@ -117,6 +118,12 @@ class Settings extends ChangeNotifier {
     await _prefs.setBool(_kSaveCamera, v);
     notifyListeners();
   }
+
+  /// Einrichtung beim Start zeigen: noch nie gesehen und etwas fehlt.
+  bool get needsSetup =>
+      !(_prefs.getBool(_kSetupDone) ?? false) && (tmdbApiKey.isEmpty || _aiKey.isEmpty);
+
+  Future<void> setSetupDone() => _prefs.setBool(_kSetupDone, true);
 
   // --- KI-Erkennung ---------------------------------------------------------
 

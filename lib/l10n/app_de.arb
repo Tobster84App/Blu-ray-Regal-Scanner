@@ -406,5 +406,62 @@
   "addTitles": "Hinzufügen",
   "aiOff": "KI ist ausgeschaltet",
   "aiKeyMissing": "KI-Schlüssel fehlt",
-  "aiNothingFound": "keine Hüllen erkannt"
+  "aiNothingFound": "keine Hüllen erkannt",
+  "setupOpen": "Einrichtung mit Anleitung",
+  "setupOpenHint": "TMDB und KI Schritt für Schritt verbinden",
+  "setupStep": "Schritt {n} von {total}",
+  "@setupStep": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setupTmdbTitle": "Filmdaten verbinden",
+  "setupTmdbIntro": "Titel, Poster und Beschreibungen kommen von der Filmdatenbank TMDB. Dafür brauchst du ein kostenloses TMDB-Konto und einen eigenen Schlüssel. Ohne Schlüssel findet die App keine Titel.",
+  "setupTmdb1": "Kostenloses Konto bei TMDB anlegen und die E-Mail bestätigen. Hast du schon eins, weiter mit 2.",
+  "setupTmdb2": "„Schlüssel-Seite öffnen“ antippen, anmelden und einen Schlüssel für private Nutzung (Developer, nicht kommerziell) beantragen.",
+  "setupTmdb3": "Formular ausfüllen. Nutzung: persönlich. Name: DiscScanner. Beschreibung: private Filmsammlung verwalten. Wird eine URL verlangt, „URL fürs Formular kopieren“ antippen und einfügen.",
+  "setupTmdb4": "Den API-Schlüssel oder das längere Lesezugriffstoken kopieren (eins von beiden genügt) und unten einfügen. Die Bezeichnungen bei TMDB können leicht abweichen.",
+  "setupTmdbSignup": "Konto anlegen",
+  "setupTmdbKeyPage": "Schlüssel-Seite öffnen",
+  "setupCopyUrl": "URL fürs Formular kopieren",
+  "setupCopied": "Kopiert.",
+  "paste": "Einfügen",
+  "setupCheck": "Prüfen und weiter",
+  "setupLater": "Später einrichten",
+  "setupNext": "Weiter ohne Änderung",
+  "setupAiTitle": "KI-Erkennung verbinden",
+  "setupAiIntro": "Freiwillig, aber empfohlen: Mit KI erkennt die App deutlich mehr Titel. Du brauchst einen eigenen Schlüssel bei einem KI-Anbieter.",
+  "setupGemini": "Google Gemini (empfohlen)",
+  "setupGeminiHint": "Mit dieser App getestet, kostenloser Einstieg mit Google-Konto",
+  "setupOther": "Anderer Anbieter",
+  "setupOtherHint": "Mit OpenAI-kompatibler Schnittstelle und einem Modell, das Bilder lesen kann. Nicht getestet, Kosten je nach Anbieter.",
+  "setupGemini1": "„Schlüssel bei Google anlegen“ antippen und mit deinem Google-Konto anmelden.",
+  "setupGemini2": "Dort einen API-Schlüssel erstellen und kopieren.",
+  "setupGemini3": "Hierher zurückkehren und den Schlüssel unten einfügen.",
+  "setupCheckAi": "Prüfen und KI einschalten",
+  "setupWithoutAi": "Ohne Änderung fertigstellen",
+  "setupKeyRejected": "Der Schlüssel wurde abgelehnt. Bitte vollständig kopieren und erneut einfügen.",
+  "setupNoConnection": "Keine Verbindung. Bitte Internet prüfen und erneut versuchen.",
+  "setupOtherMissing": "Bitte die Adresse (beginnt mit https://) und das Modell des Anbieters eintragen.",
+  "aiConsentTitleOther": "Fotos an {host} senden?",
+  "@aiConsentTitleOther": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "aiConsentTextOther": "Bei eingeschalteter KI-Erkennung wird jedes Regalfoto (verkleinert) an {host} gesendet, um die Titel zu lesen. Ob der Anbieter Fotos speichert, zum Training verwendet oder Geld verlangt, steht in seinen Bedingungen. Bitte dort prüfen.",
+  "@aiConsentTextOther": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  }
 }

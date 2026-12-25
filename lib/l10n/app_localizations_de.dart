@@ -654,4 +654,122 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiNothingFound => 'keine Hüllen erkannt';
+
+  @override
+  String get setupOpen => 'Einrichtung mit Anleitung';
+
+  @override
+  String get setupOpenHint => 'TMDB und KI Schritt für Schritt verbinden';
+
+  @override
+  String setupStep(int n, int total) {
+    return 'Schritt $n von $total';
+  }
+
+  @override
+  String get setupTmdbTitle => 'Filmdaten verbinden';
+
+  @override
+  String get setupTmdbIntro =>
+      'Titel, Poster und Beschreibungen kommen von der Filmdatenbank TMDB. Dafür brauchst du ein kostenloses TMDB-Konto und einen eigenen Schlüssel. Ohne Schlüssel findet die App keine Titel.';
+
+  @override
+  String get setupTmdb1 =>
+      'Kostenloses Konto bei TMDB anlegen und die E-Mail bestätigen. Hast du schon eins, weiter mit 2.';
+
+  @override
+  String get setupTmdb2 =>
+      '„Schlüssel-Seite öffnen“ antippen, anmelden und einen Schlüssel für private Nutzung (Developer, nicht kommerziell) beantragen.';
+
+  @override
+  String get setupTmdb3 =>
+      'Formular ausfüllen. Nutzung: persönlich. Name: DiscScanner. Beschreibung: private Filmsammlung verwalten. Wird eine URL verlangt, „URL fürs Formular kopieren“ antippen und einfügen.';
+
+  @override
+  String get setupTmdb4 =>
+      'Den API-Schlüssel oder das längere Lesezugriffstoken kopieren (eins von beiden genügt) und unten einfügen. Die Bezeichnungen bei TMDB können leicht abweichen.';
+
+  @override
+  String get setupTmdbSignup => 'Konto anlegen';
+
+  @override
+  String get setupTmdbKeyPage => 'Schlüssel-Seite öffnen';
+
+  @override
+  String get setupCopyUrl => 'URL fürs Formular kopieren';
+
+  @override
+  String get setupCopied => 'Kopiert.';
+
+  @override
+  String get paste => 'Einfügen';
+
+  @override
+  String get setupCheck => 'Prüfen und weiter';
+
+  @override
+  String get setupLater => 'Später einrichten';
+
+  @override
+  String get setupNext => 'Weiter ohne Änderung';
+
+  @override
+  String get setupAiTitle => 'KI-Erkennung verbinden';
+
+  @override
+  String get setupAiIntro =>
+      'Freiwillig, aber empfohlen: Mit KI erkennt die App deutlich mehr Titel. Du brauchst einen eigenen Schlüssel bei einem KI-Anbieter.';
+
+  @override
+  String get setupGemini => 'Google Gemini (empfohlen)';
+
+  @override
+  String get setupGeminiHint =>
+      'Mit dieser App getestet, kostenloser Einstieg mit Google-Konto';
+
+  @override
+  String get setupOther => 'Anderer Anbieter';
+
+  @override
+  String get setupOtherHint =>
+      'Mit OpenAI-kompatibler Schnittstelle und einem Modell, das Bilder lesen kann. Nicht getestet, Kosten je nach Anbieter.';
+
+  @override
+  String get setupGemini1 =>
+      '„Schlüssel bei Google anlegen“ antippen und mit deinem Google-Konto anmelden.';
+
+  @override
+  String get setupGemini2 => 'Dort einen API-Schlüssel erstellen und kopieren.';
+
+  @override
+  String get setupGemini3 =>
+      'Hierher zurückkehren und den Schlüssel unten einfügen.';
+
+  @override
+  String get setupCheckAi => 'Prüfen und KI einschalten';
+
+  @override
+  String get setupWithoutAi => 'Ohne Änderung fertigstellen';
+
+  @override
+  String get setupKeyRejected =>
+      'Der Schlüssel wurde abgelehnt. Bitte vollständig kopieren und erneut einfügen.';
+
+  @override
+  String get setupNoConnection =>
+      'Keine Verbindung. Bitte Internet prüfen und erneut versuchen.';
+
+  @override
+  String get setupOtherMissing =>
+      'Bitte die Adresse (beginnt mit https://) und das Modell des Anbieters eintragen.';
+
+  @override
+  String aiConsentTitleOther(String host) {
+    return 'Fotos an $host senden?';
+  }
+
+  @override
+  String aiConsentTextOther(String host) {
+    return 'Bei eingeschalteter KI-Erkennung wird jedes Regalfoto (verkleinert) an $host gesendet, um die Titel zu lesen. Ob der Anbieter Fotos speichert, zum Training verwendet oder Geld verlangt, steht in seinen Bedingungen. Bitte dort prüfen.';
+  }
 }

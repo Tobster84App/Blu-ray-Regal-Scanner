@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/app_services.dart';
 import 'about_screen.dart';
 import 'common.dart';
+import 'setup_screen.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -100,6 +101,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           body: ListView(
             padding: const EdgeInsets.symmetric(vertical: 8),
             children: [
+              ListTile(
+                leading: const Icon(Icons.checklist),
+                title: Text(l10n.setupOpen),
+                subtitle: Text(l10n.setupOpenHint),
+                onTap: () => Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SetupScreen()),
+                ),
+              ),
+              const Divider(),
               ListTile(
                 title: Text(
                   l10n.language,
@@ -263,24 +274,7 @@ class _AiSettingsState extends State<_AiSettings> {
     final l10n = context.l10n;
     if (on && _key.text.trim().isEmpty) showSnack(context, l10n.aiNoKey);
     if (on) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(l10n.aiConsentTitle),
-          content: SingleChildScrollView(child: Text(l10n.aiConsentText)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.aiConsentAccept),
-            ),
-          ],
-        ),
-      );
-      if (ok != true) return;
+      if (!await askAiConsent(context, _url.text)) return;
     }
     await _st.setAiEnabled(on);
   }

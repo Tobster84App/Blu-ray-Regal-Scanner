@@ -654,4 +654,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiNothingFound => 'no spines recognized';
+
+  @override
+  String get setupOpen => 'Guided setup';
+
+  @override
+  String get setupOpenHint => 'Connect TMDB and AI step by step';
+
+  @override
+  String setupStep(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get setupTmdbTitle => 'Connect movie data';
+
+  @override
+  String get setupTmdbIntro =>
+      'Titles, posters and descriptions come from the movie database TMDB. You need a free TMDB account and your own key. Without a key the app cannot find any titles.';
+
+  @override
+  String get setupTmdb1 =>
+      'Create a free TMDB account and confirm your email. If you already have one, go to 2.';
+
+  @override
+  String get setupTmdb2 =>
+      'Tap “Open key page”, sign in and request a key for personal use (Developer, non-commercial).';
+
+  @override
+  String get setupTmdb3 =>
+      'Fill in the form. Use: personal. Name: DiscScanner. Description: manage my private movie collection. If a URL is required, tap “Copy URL for the form” and paste it.';
+
+  @override
+  String get setupTmdb4 =>
+      'Copy the API key or the longer Read Access Token (either one works) and paste it below. TMDB may use slightly different labels.';
+
+  @override
+  String get setupTmdbSignup => 'Create account';
+
+  @override
+  String get setupTmdbKeyPage => 'Open key page';
+
+  @override
+  String get setupCopyUrl => 'Copy URL for the form';
+
+  @override
+  String get setupCopied => 'Copied.';
+
+  @override
+  String get paste => 'Paste';
+
+  @override
+  String get setupCheck => 'Check and continue';
+
+  @override
+  String get setupLater => 'Set up later';
+
+  @override
+  String get setupNext => 'Continue without changes';
+
+  @override
+  String get setupAiTitle => 'Connect AI recognition';
+
+  @override
+  String get setupAiIntro =>
+      'Optional but recommended: with AI the app recognizes far more titles. You need your own key from an AI provider.';
+
+  @override
+  String get setupGemini => 'Google Gemini (recommended)';
+
+  @override
+  String get setupGeminiHint =>
+      'Tested with this app, free to start with a Google account';
+
+  @override
+  String get setupOther => 'Other provider';
+
+  @override
+  String get setupOtherHint =>
+      'With an OpenAI-compatible API and a model that can read images. Not tested, costs depend on the provider.';
+
+  @override
+  String get setupGemini1 =>
+      'Tap the button below and sign in with your Google account.';
+
+  @override
+  String get setupGemini2 => 'Create an API key there and copy it.';
+
+  @override
+  String get setupGemini3 => 'Come back here and paste the key below.';
+
+  @override
+  String get setupCheckAi => 'Check and turn on AI';
+
+  @override
+  String get setupWithoutAi => 'Finish without changes';
+
+  @override
+  String get setupKeyRejected =>
+      'The key was rejected. Please copy it completely and paste it again.';
+
+  @override
+  String get setupNoConnection =>
+      'No connection. Please check your internet and try again.';
+
+  @override
+  String get setupOtherMissing =>
+      'Please enter the provider\'s address (starting with https://) and model.';
+
+  @override
+  String aiConsentTitleOther(String host) {
+    return 'Send photos to $host?';
+  }
+
+  @override
+  String aiConsentTextOther(String host) {
+    return 'When AI recognition is on, every shelf photo (reduced in size) is sent to $host to read the titles. Whether the provider stores photos, uses them for training or charges money is stated in its terms. Please check there.';
+  }
 }
