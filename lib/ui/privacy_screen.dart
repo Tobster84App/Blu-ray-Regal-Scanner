@@ -11,6 +11,7 @@ class PrivacyScreen extends StatelessWidget {
     ('Google ML Kit', 'https://developers.google.com/ml-kit/terms'),
     ('Google', 'https://policies.google.com/privacy'),
     ('TMDB', 'https://www.themoviedb.org/privacy-policy'),
+    ('OpenRouter', 'https://openrouter.ai/privacy'),
     ('Google Gemini API', 'https://aistudio.google.com/docs/terms'),
   ];
 

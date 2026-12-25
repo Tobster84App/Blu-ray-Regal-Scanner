@@ -46,6 +46,14 @@ class AiRecognizer {
   static bool isGemini(String baseUrl) =>
       Uri.tryParse(baseUrl.trim())?.host == Uri.parse(defaultBaseUrl).host;
 
+  /// OpenRouter: kostenloses Modell, das Bilder liest (Modellliste 25.12.2026).
+  /// Kostenlose Modelle wechseln – dann springt die Gratis-Auswahl ein.
+  static const openRouterBaseUrl = 'https://openrouter.ai/api/v1';
+  static const openRouterModel = 'google/gemma-4-31b-it:free';
+  static const openRouterFallback = 'openrouter/free';
+
+  static bool isOpenRouter(String baseUrl) => Uri.tryParse(baseUrl.trim())?.host == 'openrouter.ai';
+
   /// Ersatzmodell, wenn das eingestellte Modell überlastet ist (nur beim
   /// Standard-Anbieter Gemini; laut Preisliste 12/2026 im Gratis-Tarif).
   static const fallbackModel = 'gemini-3.6-flash';
@@ -93,7 +101,9 @@ If you cannot read a title, use "title": null.''';
       {required double width, required double height, Duration Function(int attempt)? delay}) async {
     final models = [
       model,
-      if (baseUrl.startsWith(defaultBaseUrl) && model != fallbackModel) fallbackModel,
+      if (isGemini(baseUrl) && model != fallbackModel) fallbackModel,
+      // Nur von einem kostenlosen Modell aus: nie unbemerkt Kosten erzeugen.
+      if (isOpenRouter(baseUrl) && model.endsWith(':free')) openRouterFallback,
     ];
     AiException? last;
     for (final m in models) {
@@ -103,6 +113,8 @@ If you cannot read a title, use "title": null.''';
         } on AiException catch (e) {
           last = e;
           final transient = e.statusCode == 503 || e.statusCode == 429 || e.statusCode == 500;
+          // OpenRouter: Modell nicht mehr im Angebot → gleich das nächste.
+          if (e.statusCode == 404 && isOpenRouter(baseUrl) && m != models.last) break;
           if (!transient) rethrow;
           if (attempt < retryDelays.length) {
             await Future<void>.delayed(delay?.call(attempt) ?? retryDelays[attempt]);
@@ -118,7 +130,8 @@ If you cannot read a title, use "title": null.''';
     final body = await _post({
       'model': model,
       'temperature': 0,
-      'response_format': {
+      // Die kostenlosen Gemma-Modelle kennen nur einfaches JSON.
+      'response_format': isOpenRouter(baseUrl) ? {'type': 'json_object'} : {
         'type': 'json_schema',
         'json_schema': {
           'name': 'spines',

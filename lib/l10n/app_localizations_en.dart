@@ -518,7 +518,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyAi =>
-      'Only if you turn on AI recognition with your own key: every shelf photo is sent, downscaled, to Google Gemini (or the configured provider). According to Google, content from EU use is not used for training but is stored temporarily to detect abuse.';
+      'Only if you turn on AI recognition with your own key: every shelf photo is sent, downscaled, to Google Gemini (or the configured provider). According to Google, content from EU use is not used for training but is stored temporarily to detect abuse. With OpenRouter, photos go via OpenRouter to the respective model operator, who may store them and use them for training with free models.';
 
   @override
   String get aiNoKey =>
@@ -771,4 +771,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiConsentTextOther(String host) {
     return 'When AI recognition is on, every shelf photo (reduced in size) is sent to $host to read the titles. Whether the provider stores photos, uses them for training or charges money is stated in its terms. Please check there.';
   }
+
+  @override
+  String get openRouterHint =>
+      'Sign in instead of copying a key, free models (50 requests per day). Recognition not measured yet.';
+
+  @override
+  String get openRouter1 => 'Tap “Sign in with OpenRouter”. The browser opens.';
+
+  @override
+  String get openRouter2 =>
+      'Sign in or create an account and allow access for the app. You do not need to buy credits.';
+
+  @override
+  String get openRouter3 => 'Return to the app. The key arrives automatically.';
+
+  @override
+  String get openRouterLogin => 'Sign in with OpenRouter';
+
+  @override
+  String get openRouterManual => 'Not working? Sign in with a code';
+
+  @override
+  String get openRouterCode => 'Code from OpenRouter';
+
+  @override
+  String get openRouterUseCode => 'Use code';
+
+  @override
+  String get openRouterWaiting => 'Waiting for sign-in in the browser …';
+
+  @override
+  String get openRouterDone =>
+      'Signed in. Please close this window and return to the app.';
+
+  @override
+  String get openRouterConnected => 'Connected to OpenRouter, AI is turned on.';
+
+  @override
+  String openRouterFailed(String message) {
+    return 'Sign-in failed ($message). The code works once and for 10 minutes. Please try again.';
+  }
+
+  @override
+  String get openRouterNoBrowser =>
+      'The browser could not be opened. Please try again.';
+
+  @override
+  String get aiConsentTextOpenRouter =>
+      'When AI recognition is on, every shelf photo (reduced in size) is sent to OpenRouter and passed on to the operator of the AI model. The app uses free models. The operator can change, and operators of free models may store photos and use them for training. You can restrict this in your OpenRouter settings under “Privacy”; some free models will then be unavailable.';
 }

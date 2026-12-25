@@ -518,7 +518,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyAi =>
-      'Nur wenn du die KI-Erkennung mit eigenem Schlüssel einschaltest: Jedes Regalfoto wird verkleinert an Google Gemini (bzw. den eingestellten Anbieter) gesendet. Laut Google werden die Inhalte bei Nutzung aus der EU nicht zum Training verwendet, aber zeitweise zur Missbrauchserkennung gespeichert.';
+      'Nur wenn du die KI-Erkennung mit eigenem Schlüssel einschaltest: Jedes Regalfoto wird verkleinert an Google Gemini (bzw. den eingestellten Anbieter) gesendet. Laut Google werden die Inhalte bei Nutzung aus der EU nicht zum Training verwendet, aber zeitweise zur Missbrauchserkennung gespeichert. Bei OpenRouter gehen die Fotos über OpenRouter an den jeweiligen Modellbetreiber, der sie bei kostenlosen Modellen speichern und zum Training verwenden kann.';
 
   @override
   String get aiNoKey =>
@@ -772,4 +772,56 @@ class AppLocalizationsDe extends AppLocalizations {
   String aiConsentTextOther(String host) {
     return 'Bei eingeschalteter KI-Erkennung wird jedes Regalfoto (verkleinert) an $host gesendet, um die Titel zu lesen. Ob der Anbieter Fotos speichert, zum Training verwendet oder Geld verlangt, steht in seinen Bedingungen. Bitte dort prüfen.';
   }
+
+  @override
+  String get openRouterHint =>
+      'Anmelden statt Schlüssel kopieren, kostenlose Modelle (50 Anfragen am Tag). Erkennung noch nicht gemessen.';
+
+  @override
+  String get openRouter1 =>
+      '„Bei OpenRouter anmelden“ antippen. Es öffnet sich der Browser.';
+
+  @override
+  String get openRouter2 =>
+      'Anmelden oder ein Konto anlegen und den Zugriff für die App erlauben. Guthaben kaufen ist nicht nötig.';
+
+  @override
+  String get openRouter3 =>
+      'Zur App zurückkehren. Der Schlüssel kommt automatisch.';
+
+  @override
+  String get openRouterLogin => 'Bei OpenRouter anmelden';
+
+  @override
+  String get openRouterManual => 'Klappt nicht? Mit Code anmelden';
+
+  @override
+  String get openRouterCode => 'Code von OpenRouter';
+
+  @override
+  String get openRouterUseCode => 'Code verwenden';
+
+  @override
+  String get openRouterWaiting => 'Warte auf die Anmeldung im Browser …';
+
+  @override
+  String get openRouterDone =>
+      'Anmeldung erledigt. Bitte dieses Fenster schließen und zur App zurückkehren.';
+
+  @override
+  String get openRouterConnected =>
+      'Mit OpenRouter verbunden, KI ist eingeschaltet.';
+
+  @override
+  String openRouterFailed(String message) {
+    return 'Die Anmeldung hat nicht geklappt ($message). Der Code gilt nur einmal und 10 Minuten. Bitte erneut versuchen.';
+  }
+
+  @override
+  String get openRouterNoBrowser =>
+      'Der Browser ließ sich nicht öffnen. Bitte erneut versuchen.';
+
+  @override
+  String get aiConsentTextOpenRouter =>
+      'Bei eingeschalteter KI-Erkennung wird jedes Regalfoto (verkleinert) an OpenRouter gesendet und von dort an den Betreiber des KI-Modells weitergegeben. Die App nutzt kostenlose Modelle. Welcher Betreiber antwortet, kann wechseln, und Betreiber kostenloser Modelle können Fotos speichern und zum Training verwenden. In deinen OpenRouter-Einstellungen unter „Privacy“ kannst du das einschränken; dann sind manche kostenlosen Modelle nicht verfügbar.';
 }

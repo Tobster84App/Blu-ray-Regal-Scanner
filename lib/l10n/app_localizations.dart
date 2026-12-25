@@ -977,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyAi.
   ///
   /// In de, this message translates to:
-  /// **'Nur wenn du die KI-Erkennung mit eigenem Schlüssel einschaltest: Jedes Regalfoto wird verkleinert an Google Gemini (bzw. den eingestellten Anbieter) gesendet. Laut Google werden die Inhalte bei Nutzung aus der EU nicht zum Training verwendet, aber zeitweise zur Missbrauchserkennung gespeichert.'**
+  /// **'Nur wenn du die KI-Erkennung mit eigenem Schlüssel einschaltest: Jedes Regalfoto wird verkleinert an Google Gemini (bzw. den eingestellten Anbieter) gesendet. Laut Google werden die Inhalte bei Nutzung aus der EU nicht zum Training verwendet, aber zeitweise zur Missbrauchserkennung gespeichert. Bei OpenRouter gehen die Fotos über OpenRouter an den jeweiligen Modellbetreiber, der sie bei kostenlosen Modellen speichern und zum Training verwenden kann.'**
   String get privacyAi;
 
   /// No description provided for @aiNoKey.
@@ -1405,6 +1405,90 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bei eingeschalteter KI-Erkennung wird jedes Regalfoto (verkleinert) an {host} gesendet, um die Titel zu lesen. Ob der Anbieter Fotos speichert, zum Training verwendet oder Geld verlangt, steht in seinen Bedingungen. Bitte dort prüfen.'**
   String aiConsentTextOther(String host);
+
+  /// No description provided for @openRouterHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmelden statt Schlüssel kopieren, kostenlose Modelle (50 Anfragen am Tag). Erkennung noch nicht gemessen.'**
+  String get openRouterHint;
+
+  /// No description provided for @openRouter1.
+  ///
+  /// In de, this message translates to:
+  /// **'„Bei OpenRouter anmelden“ antippen. Es öffnet sich der Browser.'**
+  String get openRouter1;
+
+  /// No description provided for @openRouter2.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmelden oder ein Konto anlegen und den Zugriff für die App erlauben. Guthaben kaufen ist nicht nötig.'**
+  String get openRouter2;
+
+  /// No description provided for @openRouter3.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur App zurückkehren. Der Schlüssel kommt automatisch.'**
+  String get openRouter3;
+
+  /// No description provided for @openRouterLogin.
+  ///
+  /// In de, this message translates to:
+  /// **'Bei OpenRouter anmelden'**
+  String get openRouterLogin;
+
+  /// No description provided for @openRouterManual.
+  ///
+  /// In de, this message translates to:
+  /// **'Klappt nicht? Mit Code anmelden'**
+  String get openRouterManual;
+
+  /// No description provided for @openRouterCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code von OpenRouter'**
+  String get openRouterCode;
+
+  /// No description provided for @openRouterUseCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code verwenden'**
+  String get openRouterUseCode;
+
+  /// No description provided for @openRouterWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Warte auf die Anmeldung im Browser …'**
+  String get openRouterWaiting;
+
+  /// No description provided for @openRouterDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmeldung erledigt. Bitte dieses Fenster schließen und zur App zurückkehren.'**
+  String get openRouterDone;
+
+  /// No description provided for @openRouterConnected.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit OpenRouter verbunden, KI ist eingeschaltet.'**
+  String get openRouterConnected;
+
+  /// No description provided for @openRouterFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Anmeldung hat nicht geklappt ({message}). Der Code gilt nur einmal und 10 Minuten. Bitte erneut versuchen.'**
+  String openRouterFailed(String message);
+
+  /// No description provided for @openRouterNoBrowser.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Browser ließ sich nicht öffnen. Bitte erneut versuchen.'**
+  String get openRouterNoBrowser;
+
+  /// No description provided for @aiConsentTextOpenRouter.
+  ///
+  /// In de, this message translates to:
+  /// **'Bei eingeschalteter KI-Erkennung wird jedes Regalfoto (verkleinert) an OpenRouter gesendet und von dort an den Betreiber des KI-Modells weitergegeben. Die App nutzt kostenlose Modelle. Welcher Betreiber antwortet, kann wechseln, und Betreiber kostenloser Modelle können Fotos speichern und zum Training verwenden. In deinen OpenRouter-Einstellungen unter „Privacy“ kannst du das einschränken; dann sind manche kostenlosen Modelle nicht verfügbar.'**
+  String get aiConsentTextOpenRouter;
 }
 
 class _AppLocalizationsDelegate

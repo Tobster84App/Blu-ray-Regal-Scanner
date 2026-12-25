@@ -323,7 +323,7 @@
   "aiConsentText": "Bei eingeschalteter KI-Erkennung wird jedes Regalfoto (verkleinert) an Google Gemini gesendet, um die Titel zu lesen. Laut Google werden die Fotos in der EU nicht zum Training verwendet, aber zeitweise zur Missbrauchserkennung gespeichert. Es gilt die Datenschutzerklärung von Google. Hinweis: Google sieht für Nutzer in der EU den kostenpflichtigen Tarif vor, wenn eine App die Schnittstelle bereitstellt.",
   "aiConsentAccept": "Einverstanden",
   "privacyAiTitle": "KI-Erkennung (optional)",
-  "privacyAi": "Nur wenn du die KI-Erkennung mit eigenem Schlüssel einschaltest: Jedes Regalfoto wird verkleinert an Google Gemini (bzw. den eingestellten Anbieter) gesendet. Laut Google werden die Inhalte bei Nutzung aus der EU nicht zum Training verwendet, aber zeitweise zur Missbrauchserkennung gespeichert.",
+  "privacyAi": "Nur wenn du die KI-Erkennung mit eigenem Schlüssel einschaltest: Jedes Regalfoto wird verkleinert an Google Gemini (bzw. den eingestellten Anbieter) gesendet. Laut Google werden die Inhalte bei Nutzung aus der EU nicht zum Training verwendet, aber zeitweise zur Missbrauchserkennung gespeichert. Bei OpenRouter gehen die Fotos über OpenRouter an den jeweiligen Modellbetreiber, der sie bei kostenlosen Modellen speichern und zum Training verwenden kann.",
   "aiNoKey": "Bitte zuerst deinen Gemini-Schlüssel ins Feld „KI-Schlüssel“ einfügen.",
   "tmdbTestOk": "TMDB-Schlüssel funktioniert.",
   "modeAi": "KI-Erkennung",
@@ -463,5 +463,26 @@
         "type": "String"
       }
     }
-  }
+  },
+  "openRouterHint": "Anmelden statt Schlüssel kopieren, kostenlose Modelle (50 Anfragen am Tag). Erkennung noch nicht gemessen.",
+  "openRouter1": "„Bei OpenRouter anmelden“ antippen. Es öffnet sich der Browser.",
+  "openRouter2": "Anmelden oder ein Konto anlegen und den Zugriff für die App erlauben. Guthaben kaufen ist nicht nötig.",
+  "openRouter3": "Zur App zurückkehren. Der Schlüssel kommt automatisch.",
+  "openRouterLogin": "Bei OpenRouter anmelden",
+  "openRouterManual": "Klappt nicht? Mit Code anmelden",
+  "openRouterCode": "Code von OpenRouter",
+  "openRouterUseCode": "Code verwenden",
+  "openRouterWaiting": "Warte auf die Anmeldung im Browser …",
+  "openRouterDone": "Anmeldung erledigt. Bitte dieses Fenster schließen und zur App zurückkehren.",
+  "openRouterConnected": "Mit OpenRouter verbunden, KI ist eingeschaltet.",
+  "openRouterFailed": "Die Anmeldung hat nicht geklappt ({message}). Der Code gilt nur einmal und 10 Minuten. Bitte erneut versuchen.",
+  "@openRouterFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "openRouterNoBrowser": "Der Browser ließ sich nicht öffnen. Bitte erneut versuchen.",
+  "aiConsentTextOpenRouter": "Bei eingeschalteter KI-Erkennung wird jedes Regalfoto (verkleinert) an OpenRouter gesendet und von dort an den Betreiber des KI-Modells weitergegeben. Die App nutzt kostenlose Modelle. Welcher Betreiber antwortet, kann wechseln, und Betreiber kostenloser Modelle können Fotos speichern und zum Training verwenden. In deinen OpenRouter-Einstellungen unter „Privacy“ kannst du das einschränken; dann sind manche kostenlosen Modelle nicht verfügbar."
 }
